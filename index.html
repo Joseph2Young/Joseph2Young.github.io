@@ -109,12 +109,19 @@
   .bandhead{display:flex;align-items:baseline;gap:8px;height:16px;}
   .bandhead .bn{font-size:11px;font-weight:500;color:var(--c-text);line-height:16px;white-space:nowrap;}
   .bandhead .bm{font-size:10px;color:var(--c-text3);line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bandbody{display:flex;gap:2px;border-radius:4px;overflow:hidden;}
-  .tile{border-radius:4px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;box-sizing:border-box;position:relative;}
+  /* 每带一行等宽网格: 列数=成分数(--n 由 band() 注入), 单标的带用 max-width 限宽避免通栏拉伸 */
+  .bandbody{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:2px;border-radius:4px;
+    max-width:calc(var(--n,1) * 96px + (var(--n,1) - 1) * 2px);}
+  .tile{border-radius:4px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;box-sizing:border-box;position:relative;}
   .tile .nm{font-size:11px;line-height:14px;color:var(--c-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .tile .sb{font-size:9px;line-height:12px;color:var(--c-text3);max-width:100%;overflow:hidden;white-space:nowrap;}
   .code{font-size:9px;color:var(--c-text3);line-height:12px;}
   .tile .pc{font-size:12px;font-weight:500;line-height:15px;white-space:nowrap;}
+  /* 窄列(成分≥9只, 每格约36px): 名称折2行保证全名可见, 字号下调 */
+  .bandbody.dense .tile{padding:3px 0;gap:0;}
+  .bandbody.dense .tile .nm{font-size:9px;line-height:10px;white-space:normal;word-break:break-all;max-height:20px;text-align:center;}
+  .bandbody.dense .tile .sb{font-size:7px;line-height:9px;}
+  .bandbody.dense .tile .pc{font-size:10px;line-height:12px;}
   /* 单标的横排(核心资产条带): 权重占比小导致条带高度低, 纵排三行会溢出 */
   .tile.t-row{flex-direction:row;gap:10px;align-items:baseline;justify-content:center;padding:2px 10px;}
   .tile.t-row .nm{flex:0 1 auto;}
@@ -126,17 +133,17 @@
   .bandchg b{font-weight:500;}
   .t-flat{background:var(--c-muted);}
   .t-core{background:color-mix(in srgb, var(--s3) 14%, var(--c-muted));}
-  /* 窄屏(手机): 条带改等宽网格(每行5格), 免横滑, 各组格子大小一致 */
+  /* 窄屏(手机): 条带列数=成分数, 每带一行; 列宽不足时靠 dense 类折行字号自适应 */
   @media (max-width:560px){
-    /* 高度改自适应: 桌面固定像素高度代表配置权重, 手机端已是等宽网格, 固定高度会裁切/溢出内容 */
-    .bandbody{flex-wrap:wrap;overflow:visible;height:auto !important;}
-    /* grow=0: 单标的(如核心资产)不再拉伸通栏, 与五列网格保持一致宽度 */
-    /* min-height 对齐三行内容(名称/代码/涨跌幅): 核心资产空仓时只有"持有现金"一格,
-       没有同排格子撑高会塌成细条, 与其它条带视觉不一致 */
-    .tile{flex:0 1 calc(20% - 2px);min-width:0;min-height:44px;}
+    /* 高度改自适应: 桌面固定像素高度代表配置权重, 手机端每带一行, 固定高度会裁切内容 */
+    .bandbody{height:auto !important;gap:1px;max-width:100%;}
+    .tile{min-height:34px;padding:3px 0;}
+    .bandbody.dense .tile{min-height:38px;}
     .tile .sb{display:block;font-size:8px;}
     .tile .nm{font-size:10px;}
-    .tile .pc{font-size:10px;}
+    .tile .pc{font-size:11px;}
+    /* 单标的带(核心资产): 限宽 96px 左对齐, 不再拉伸通栏 */
+    .bandbody{max-width:calc(var(--n,1) * 96px + (var(--n,1) - 1) * 1px);}
   }
   .legend{display:flex;gap:14px;font-size:10px;color:var(--c-text3);margin-block-start:6px;line-height:14px;flex-wrap:wrap;}
   .lg-brief{display:none;}
@@ -154,6 +161,13 @@
   .trk{font-size:11px;line-height:16px;color:var(--c-text2);margin-block-start:5px;font-weight:500;}
   .livemark{font-size:9px;font-weight:400;color:var(--c-text3);border:1px solid var(--hairline);border-radius:3px;padding:0 3px;}
   .dtable tr.pick td{color:var(--c-text);}
+  /* 核心资产盘中预估列: 主值=实时得分, 次行=实时年化/R²(该列较窄, 需两行) */
+  .dtable td.est{line-height:13px;padding-block:2px;}
+  .est-main{display:block;font-size:11px;}
+  .est-sub{display:block;font-size:9px;color:var(--c-text3);line-height:11px;}
+  .est-na{color:var(--c-text4);}
+  .dtable th.est-th{line-height:12px;padding-block:1px;}
+  .est-thsub{font-size:9px;color:var(--c-text4);line-height:11px;}
 
   /* ---------- 走势 ---------- */
   .tr-h{display:flex;align-items:baseline;gap:8px;}
@@ -346,12 +360,13 @@
   /* 页签: 加大触控面积 */
   .tab{font-size:13px;padding:7px 12px;}
 
-  /* 资产地图: 等宽网格(每行5格), 免横滑, 各组格子大小一致; 条带高度改自适应(桌面固定像素代表配置权重, 手机端会溢出重叠) */
-  .bandbody{flex-wrap:wrap;overflow:visible;gap:2px;height:auto !important;}
-  /* grow=0: 单标的(如核心资产)不再拉伸通栏, 与五列网格保持一致宽度 */
-  .tile{flex:0 1 calc(20% - 2px);min-width:0;padding:4px 2px;}
+  /* 资产地图: 列数=成分数(--n 由 band() 注入), 每带一行; 单标的带由 max-width 限宽不拉伸 */
+  .bandbody{height:auto !important;gap:1px;}
+  .bandbody.dense .tile .nm{font-size:9px;line-height:10px;}
+  .bandbody.dense .tile .pc{font-size:10px;line-height:12px;}
+  .tile{min-height:34px;padding:3px 0;}
   .tile .sb{font-size:8px;}
-  .tile .nm{font-size:11px;}
+  .tile .nm{font-size:10px;}
   .tile .pc{font-size:11px;}
   .legend{gap:10px;}
   .lg-full{display:none;}
@@ -427,7 +442,7 @@
 <script id="fallback-data" type="application/json">
 {
  "meta": {
-  "generated_at": "2026-12-10 13:56:59",
+  "generated_at": "2026-12-10 16:31:59",
   "selection_date": "2026-12-09",
   "quote_date": "2026-12-09",
   "basis": {
@@ -449,7 +464,7 @@
    "红利价值的营收同比用 Tushare 单季 q_sales_yoy 而非累计 or_yoy: 聚宽 indicator.inc_total_revenue_year_on_year 释义为\"一定期间内营业总收入与上年同期的增长百分比\", 定稿每季度重选时以最新单季为准; 用累计口径会把当期营收下滑但单季回升的票误杀(2026-10-30 的 605117 德业股份 dv_ttm 仅排第 8 而被截断, 换单季口径后回到价值池前 5)",
    "低波Beta为近似口径: 过去252个交易日个股与中证全指(000985.CSI)收益做半衰期63日指数加权回归, 停牌收益按0, 有效观测不足22个视为缺失, 与聚宽raw_beta定义逐条一致, 唯一差异是市场收益聚宽用\"全A按流通市值加权\"; 实测把市场收益换成全A加权只让低波池15期75名额命中从47升到48(62.7%→64.0%), 两个市场基准日收益相关0.9891(但一年累计收益差30个百分点), 代价是每期多252次全市场双接口拉取(单期148秒, 全历史回溯无法承受), 故保留中证全指近似",
    "核心资产为聚宽 V4 双轨定稿: ETF池(黄金/纳指100/双创50/能源化工/恒生科技), 短轨25日(年化上限7/无R²门槛) + 长轨230日(年化上限0.8/R²≥0.6)各半仓, 两轨同选合并满仓; 动量窗口为 days-1 根昨收 + T日开盘价(对齐聚宽09:30竞价后决策), 近期加权对数回归(权重1→2), 得分=年化×R²; 溢价率用120日中位数与最新值双层过滤(预筛最新-中位≤20%, 选中后再判≤10%), 不满足则空仓持现金",
-   "成长腿降级: 2026-11-13 起成长腿以双创50(159781)为主序列, 创业板100(159915)仅在主序列当期取不到可用数据时顶替; \"取不到\"指 T日开盘价缺失、可用历史不足 days-1 个交易日、或净值缺失导致溢价算不出 —— 三者任一命中即该轨当日改按含创业板100的池子重算排名(两轨各自独立降级, 互不影响), 降级事实写入 tracks[*].note; 双创50 可用但动量跑输时照常由四项否决/排名决出, 不算降级",
+   "成长腿降级: 2026-11-13 起成长腿以双创50(159781)为主序列, 创业板100(159915)仅在主序列当期取不到可用数据时顶替; \"取不到\"指 T日开盘价缺失或可用历史不足 days-1 个交易日 —— 任一命中即该轨当日改按含创业板100的池子重算排名(两轨各自独立降级, 互不影响), 降级事实写入 tracks[*].note; 双创50 可用但动量跑输时照常由四项否决/排名决出, 不算降级。净值缺失不算\"取不到\": 聚宽 calculate_etf_premium 取不到净值时 return 0, 0, 该 ETF 仍有 score 照常参与排名, 看板 etf_premium_rank 逐位对齐同一行为(展示层 fund_premiums 仍如实留空)",
    "溢价率口径: Tushare fund_nav.unit_nav 与聚宽 get_extras(unit_net_value) 同为复权前单位净值, 按 nav_date 与收盘价逐日配对(纳指100 净值常比行情晚1个交易日, 因此必须按日期对齐而非按位置); 513100(纳指100)历史份额折算使 unit_nav 与二级市场价长期偏离约5%~25%, 其溢价读数偏高, 实际防护来自双层过滤将其挡出, 未改口径",
    "质量微盘为 ROEC v7 选股链(无季节审查): 剔次新/688/北交所/ST → PB>0且eps>0前50% → ROE近5季改善前10% → 股东合成分(HHI/CR1/FLNINS加权0.3/0.5/0.2)前50%硬过滤 → 总市值升序前10; 股东数据整体缺失时回退不过滤",
    "股东因子取最新报告期: 在 ann_date<=可见截断日 的已披露范围内, 逐股取 end_date 最大的那一期(含年报), 不按固定历史窗口取数; 聚宽脚本 _holder_factors 用的是 [选股日-250天, 选股日-120天] 窗口, 两者在新一期定期报告披露后会取到不同报告期 —— 实测 2026-12-08 选股日 603768 常青股份因看板多纳入 20260930 三季报, holder_comp 分位由 0.4900 抬到 0.5000 恰好卡在 <0.5 边界被剔除, 聚宽侧保留, 属口径差异而非数据错误",
@@ -5263,10 +5278,12 @@ function renderKpi(d){
 }
 function fmtScore(v){ if(v==null||isNaN(v)) return '—'; if(Math.abs(v)<0.005) return '0.00'; return (v>0?'+':'')+Number(v).toFixed(2); }
 
-function band(label, metaText, hpx, tilesHtml, footHtml){
+function band(label, metaText, hpx, tilesHtml, footHtml, nCols){
+  var n = Math.max(1, nCols||1);
+  /* --n 决定列数(=成分数), 单标的带由 max-width 限宽, 不拉伸通栏 */
   return '<div class="band">'
     +'<div class="bandhead"><span class="bn">'+label+'</span><span class="bm">'+metaText+'</span></div>'
-    +'<div class="bandbody" style="height:'+hpx+'px">'+tilesHtml+'</div>'
+    +'<div class="bandbody'+(n>=9?' dense':'')+'" style="--n:'+n+';height:'+hpx+'px">'+tilesHtml+'</div>'
     +(footHtml||'')
     +'</div>';
 }
@@ -5329,9 +5346,9 @@ function renderMap(d){
   var basis = (d.meta && d.meta.basis) || {};
   var bd = function(k){ return basis[k] ? ' · 名单' + basis[k].slice(5).replace('-', '/') : ''; };
   var html = ''
-    + band('质量微盘', '仓位 '+Math.round(alloc['质量微盘']*100)+'%'+bd('micro'), hB, b1Tiles, chgFoot(d.b1&&d.b1.changes))
-    + band('红利成长', '仓位 '+Math.round(alloc['红利成长']*100)+'%'+bd('dividend'), hD, dvTiles, chgFoot(d.dividend&&d.dividend.changes))
-    + band('核心资产', '双轨25/230日 · 仓位 '+Math.round(alloc['核心资产']*100)+'%'+bd('core'), hC, coreTile, chgFoot(etf.changes));
+    + band('质量微盘', '仓位 '+Math.round(alloc['质量微盘']*100)+'%'+bd('micro'), hB, b1Tiles, chgFoot(d.b1&&d.b1.changes), b1.length)
+    + band('红利成长', '仓位 '+Math.round(alloc['红利成长']*100)+'%'+bd('dividend'), hD, dvTiles, chgFoot(d.dividend&&d.dividend.changes), dv.length)
+    + band('核心资产', '双轨25/230日 · 仓位 '+Math.round(alloc['核心资产']*100)+'%'+bd('core'), hC, coreTile, chgFoot(etf.changes), Math.max(1,(etf.targets||[]).length));
 
   wrap.innerHTML=html;
   $('map-legend').innerHTML='<span><span class="up">●</span> 上涨</span><span><span class="down">●</span> 下跌</span>'
@@ -5371,19 +5388,133 @@ function trackTable(etf, tname){
     var sa=t.detail[a].score, sb=t.detail[b].score;
     return (sb==null?-1e9:sb)-(sa==null?-1e9:sa);
   });
+  /* 盘中预估: 窗口末点换成实时价重算, 与官方分数(末点=当日开盘价)口径不同, 仅作参考 */
+  var est=etfLiveScores(t);
+  var hasEst=!!est;
   codes.forEach(function(code){
     var dd=t.detail[code];
     var picked=(t.pick===code);
+    var e=hasEst?(est[code]||null):null;
+    var estCell='';
+    if(hasEst){
+      if(!e){ estCell='<td class="num"><span class="est-na">—</span></td>'; }
+      else{
+        estCell='<td class="num est"><span class="est-main '+scoreCls(e.score)+'">'+fmtScore(e.score)+'</span>'
+          +'<span class="est-sub">'+pct(e.annualized*100)+' / R²'+fp(e.r2,2)+'</span></td>';
+      }
+    }
     rows+='<tr'+(picked?' class="pick"':'')+'><td>'+(picked?'● ':'')+securityLink('core',dd.name,code)+'</td>'
       +'<td class="num '+(dd.annualized>0?'up':(dd.annualized<0?'down':'flat'))+'">'+pct(dd.annualized*100)+'</td>'
       +'<td class="num">'+fp(dd.r2,2)+'</td>'
       +'<td class="num '+scoreCls(dd.score)+'">'+fmtScore(dd.score)+'</td>'
-      +'<td class="num">'+(dd.pass?'✓':'—')+'</td></tr>';
+      +'<td class="num">'+(dd.pass?'✓':'—')+'</td>'
+      +estCell+'</tr>';
   });
+  var head='<tr><th>名称</th><th>年化</th><th>R²</th><th>得分</th><th>居首</th>'
+    +(hasEst?'<th class="est-th">实时预估<div class="est-thsub">得分</div></th>':'')+'</tr>';
   return '<div class="trk">'+label
     +(t.live?' · <span class="livemark">盘中末点=实时价</span>':'')
     +(t.pick_name?(' → '+t.pick_name):(t.note?(' → '+esc(t.note)):' → 无满足标的'))+'</div>'
-    +'<table class="dtable"><tr><th>名称</th><th>年化</th><th>R²</th><th>得分</th><th>居首</th></tr>'+rows+'</table>';
+    +'<table class="dtable">'+head+rows+'</table>';
+}
+
+/* ---------------- 核心资产盘中预估 ----------------
+   复刻 fetch_data.momentum_detail: 近期加权(1→2)对数回归, 得分=round(年化×R²,2)。
+   官方口径窗口末点是「当日开盘价」(09:30 决策); 预估把末点换成实时价, 因此两者
+   必然不同, 只用于盘中观察排名变化, 不参与任何槽位决策。
+   溢价率无法预估(需当日单位净值, 每日仅更新一次), 故四项否决里的溢价项仍按昨收判断。 */
+
+/* 复刻 Python round(v, 2): 按 v 的**真实十进制展开**判断平局, 平局取偶数(banker's rounding)。
+   JS 的 Math.round 是 .5 向 +∞ 取整, 且 v*100 会丢精度(如 -0.085*100 得 -8.5 的"假平局"),
+   直接用它会在 -0.085 这类值上与 Python 差一个末位。 */
+function pyRound2(v){
+  if(!isFinite(v)) return v;
+  var s=v.toFixed(20), neg=s.charAt(0)==='-';
+  if(neg) s=s.slice(1);
+  var parts=s.split('.'), frac=(parts[1]||'')+'000000000000000000000000';
+  var num=Number(parts[0]+frac.slice(0,2));
+  var rest=frac.slice(2), first=Number(rest.charAt(0));
+  var tail=rest.slice(1).replace(/0+$/,'');
+  var up=false;
+  if(first>5) up=true;
+  else if(first===5) up=(tail.length>0)||(num%2===1);   /* 真平局时取偶 */
+  if(up) num+=1;
+  var out=num/100;
+  return neg?-out:out;
+}
+
+function etfMomentumDetail(closes){
+  var p=[];
+  for(var i=0;i<closes.length;i++){
+    var v=closes[i];
+    if(v==null||!isFinite(v)||v<=0) return null;
+    p.push(v);
+  }
+  if(p.length<3) return null;
+  var y=p.map(function(v){ return Math.log(v); });
+  var n=y.length;
+  /* np.polyfit(x,y,1,w) 把 w 乘在残差上, 等价于最小化 Σ(w·r)², 故拟合用 w² 加权 */
+  var sw=0, swx=0, swy=0, swxx=0, swxy=0;
+  for(var k=0;k<n;k++){
+    var w2=Math.pow(1+(n>1?(k/(n-1)):0), 2), x=k;
+    sw+=w2; swx+=w2*x; swy+=w2*y[k]; swxx+=w2*x*x; swxy+=w2*x*y[k];
+  }
+  var den=sw*swxx-swx*swx;
+  if(!den) return null;
+  var slope=(sw*swxy-swx*swy)/den, intercept=(swy-slope*swx)/sw;
+  var annualized=pyRound2(Math.exp(slope*250)-1);
+  /* R² 用 w 一次方加权, 且基准是**无权**算术均值 —— 与定稿逐字一致 */
+  var mean=0;
+  for(var a=0;a<n;a++) mean+=y[a];
+  mean/=n;
+  var ssRes=0, ssTot=0;
+  for(var j=0;j<n;j++){
+    var wj=1+(n>1?(j/(n-1)):0), pred=slope*j+intercept;
+    ssRes+=wj*Math.pow(y[j]-pred,2); ssTot+=wj*Math.pow(y[j]-mean,2);
+  }
+  var r2=pyRound2(ssTot?(1-ssRes/ssTot):0);
+  return {annualized:annualized, r2:r2, score:pyRound2(annualized*r2)};
+}
+
+/* 每只 ETF 按各轨窗口长度重算预估; 无可用实时价时返回 null(不显示该列)
+   语义: 官方口径的 T 日 = meta.quote_date, 窗口为「T 之前 days-1 根收盘 + T 日开盘价」。
+   预估要回答的是「若把入场价换成当前实时价, 得分会是多少」, 故窗口取
+   「截止 quote_date(含)的 days-1 根收盘 + 实时价」—— 与官方相比正好把末点
+   从「T 日开盘价」换成「实时价」, 其余 days-1 个点完全一致。
+   实时价 == 下一个交易日开盘价时, 预估即为该日官方得分(见 README 的不变量说明)。 */
+function etfLiveScores(track){
+  if(!etfHist||!etfHist.series||!etfHist.dates) return null;
+  /* 只在交易时段显示: 收盘后实时价就是当日收盘, 与窗口末点重复计入同一天会算出虚高分数;
+     此时官方分数也即将在 17:30 发布, 预估没有意义 */
+  if(!inSession()) return null;
+  var d=curData();
+  var days=track.days||0;
+  if(days<3) return null;
+  var qISO=String(((d.meta||{}).quote_date)||'');
+  if(!qISO) return null;
+  /* quote_date 已是今天: 看板反映的就是今日决策, 实时价与窗口末点同属一天, 预估无意义 */
+  var n0=new Date(), pad=function(x){ return ('0'+x).slice(-2); };
+  if(qISO>=n0.getFullYear()+'-'+pad(n0.getMonth()+1)+'-'+pad(n0.getDate())) return null;
+  var dates=etfHist.dates, idx=dates.lastIndexOf(qISO);
+  var need=days-1;
+  if(idx<0 || idx<need-1) return null;   /* 序列不足以覆盖该轨窗口 */
+  var start=idx-need+1;                  /* 含 quote_date 当天的 need 根收盘 */
+  var pool={};
+  ((d.etf&&d.etf.pool)||[]).forEach(function(x){ pool[String(x.code).slice(0,6)]=x; });
+  var out={}, any=false;
+  Object.keys(etfHist.series).forEach(function(key){
+    var s=etfHist.series[key];
+    if(!s) return;
+    /* series 的键是带交易所后缀的 ts_code(如 159981.SZ), 而 pool 里是 6 位代码 */
+    var q=pool[String(key).slice(0,6)];
+    var live=(q&&isFinite(q.close)&&q.close>0)?q.close:null;
+    if(live==null) return;
+    var win=s.slice(start, idx+1);
+    if(win.length!==need) return;
+    var m=etfMomentumDetail(win.concat([live]));
+    if(m){ out[String(key).slice(0,6)]=m; any=true; }
+  });
+  return any?out:null;
 }
 function coreSignalText(etf){
   etf=etf||{};
@@ -5507,6 +5638,20 @@ function drawSeries(series, opt){
 
 /* navLong: data/nav_history.json 的 {dates, nav_micro, nav_div, nav_core, cms, meta} */
 var navLong=null, navLongTried=false;
+/* etfHist: data/etf_history.json 的 {dates, series:{code:[close...]}}, 供核心资产盘中预估 */
+var etfHist=null, etfHistTried=false;
+function loadEtfHist(){
+  if(etfHistTried) return; etfHistTried=true;
+  fetch('etf_history.json?_='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).then(function(j){
+    if(j && j.dates && j.series){
+      etfHist=j;
+      renderDetail(ensureView());   /* 预估列依赖 ETF 序列, 到位后重渲染详情页 */
+    }
+  }).catch(function(){ /* 缺失时详情页不显示预估列 */ });
+}
 function loadNavLong(){
   if(navLongTried) return; navLongTried=true;
   fetch('nav_history.json?_='+Date.now(),{cache:'no-store'}).then(function(r){
@@ -6135,6 +6280,7 @@ try{
   render(ensureView());
   loadRemoteData();
   loadNavLong();
+  loadEtfHist();
   if(host && typeof host.onDataChange==='function'){
     host.onDataChange(function(){ render(ensureView()); });
   }
