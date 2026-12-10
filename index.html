@@ -251,6 +251,20 @@
   .alloc-seg.on.a1{background:var(--up);} .alloc-seg.on.a2{background:var(--s2);} .alloc-seg.on.a3{background:var(--s3);}
   .alloc-pct{font-size:11px;line-height:15px;text-align:end;color:var(--c-text);}
 
+  /* 盘中预估动量分数: 只做展示, 不参与槽位决策(槽位仍按收盘结果) */
+  .live-est{margin-block-start:8px;display:grid;gap:3px;}
+  .live-est-title{font-size:10px;line-height:14px;color:var(--c-text3);display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+  .live-est-grid{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));gap:3px;}
+  .le-head{font-size:10px;line-height:13px;color:var(--c-text3);text-align:center;}
+  .le-lab{font-size:10px;line-height:16px;color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .le-cell{border-radius:3px;background:var(--c-muted);padding:1px 0;text-align:center;font-size:10px;line-height:13px;}
+  .le-val{font-weight:500;color:var(--c-text);}
+  .le-delta{font-size:9px;margin-inline-start:1px;color:var(--c-text3);}
+  .le-delta.up{color:var(--up);} .le-delta.down{color:var(--down);}
+  .le-na{color:var(--c-text3);}
+  .le-cell.le-lead{box-shadow:inset 0 0 0 1px var(--c-text3);}
+  .live-est-note{font-size:9px;line-height:13px;color:var(--c-text3);overflow-wrap:anywhere;}
+
   /* ---------- 微立体卡片: 仅在悬停/按压时变换, 无持续渲染 ---------- */
   .bandbody,.momgrid{perspective:760px;}
   .tile,.mg-cell:not(.mg-head){
@@ -406,13 +420,14 @@
   <div class="mom">
     <div class="mh"><span class="mt">子策略多周期动量与仓位</span><span class="hint">5/10/15/20 日 · 得分=年化×R²</span></div>
     <div id="mom-body"></div>
+    <div id="mom-live-est"></div>
   </div>
 </div>
 
 <script id="fallback-data" type="application/json">
 {
  "meta": {
-  "generated_at": "2026-12-10 08:17:37",
+  "generated_at": "2026-12-10 13:56:59",
   "selection_date": "2026-12-09",
   "quote_date": "2026-12-09",
   "basis": {
@@ -437,6 +452,7 @@
    "成长腿降级: 2026-11-13 起成长腿以双创50(159781)为主序列, 创业板100(159915)仅在主序列当期取不到可用数据时顶替; \"取不到\"指 T日开盘价缺失、可用历史不足 days-1 个交易日、或净值缺失导致溢价算不出 —— 三者任一命中即该轨当日改按含创业板100的池子重算排名(两轨各自独立降级, 互不影响), 降级事实写入 tracks[*].note; 双创50 可用但动量跑输时照常由四项否决/排名决出, 不算降级",
    "溢价率口径: Tushare fund_nav.unit_nav 与聚宽 get_extras(unit_net_value) 同为复权前单位净值, 按 nav_date 与收盘价逐日配对(纳指100 净值常比行情晚1个交易日, 因此必须按日期对齐而非按位置); 513100(纳指100)历史份额折算使 unit_nav 与二级市场价长期偏离约5%~25%, 其溢价读数偏高, 实际防护来自双层过滤将其挡出, 未改口径",
    "质量微盘为 ROEC v7 选股链(无季节审查): 剔次新/688/北交所/ST → PB>0且eps>0前50% → ROE近5季改善前10% → 股东合成分(HHI/CR1/FLNINS加权0.3/0.5/0.2)前50%硬过滤 → 总市值升序前10; 股东数据整体缺失时回退不过滤",
+   "股东因子取最新报告期: 在 ann_date<=可见截断日 的已披露范围内, 逐股取 end_date 最大的那一期(含年报), 不按固定历史窗口取数; 聚宽脚本 _holder_factors 用的是 [选股日-250天, 选股日-120天] 窗口, 两者在新一期定期报告披露后会取到不同报告期 —— 实测 2026-12-08 选股日 603768 常青股份因看板多纳入 20260930 三季报, holder_comp 分位由 0.4900 抬到 0.5000 恰好卡在 <0.5 边界被剔除, 聚宽侧保留, 属口径差异而非数据错误",
    "选股基准按各子策略真实调仓周期钉死(对齐聚宽调度): 质量微盘每周一09:26选股→基准为上周五, 红利每月首个交易日→基准为前一交易日, 核心资产日频→T-1; 周内/月内名单保持不变",
    "备用源为 Wind 万得插件(仅 Tushare 缺数/失败时启用, meta.backup_used 留痕; 中证红利 Wind 代码为 000922.CSI)"
   ]
@@ -5497,7 +5513,11 @@ function loadNavLong(){
     if(!r.ok) throw new Error('http '+r.status);
     return r.json();
   }).then(function(j){
-    if(j && j.dates && j.nav_micro){ navLong=j; if(state.tab==='trend') renderChart(ensureView()); }
+    if(j && j.dates && j.nav_micro){
+      navLong=j;
+      renderMomentum(ensureView());   /* 盘中预估依赖长净值序列, 到位后补渲染 */
+      if(state.tab==='trend') renderChart(ensureView());
+    }
   }).catch(function(){ /* 长历史文件缺失时静默降级, 只显示近一年回放 */ });
 }
 
@@ -5659,6 +5679,118 @@ function renderMomentum(d){
     h+='</div>';
   });
   $('mom-body').innerHTML=h+'</div>';
+  renderLiveEstimate(d);
+}
+
+/* ---------------- 盘中预估动量分数（只展示，不参与槽位决策） ----------------
+   口径与 fetch_data.momentum_score 完全一致: 对数净值等权回归, 得分=年化×R²。
+   末点用实时价替换: 当日净值 = 上一交易日净值 × (1 + 当前篮子涨跌幅/100)。
+   槽位仍由收盘后 Actions 的结果决定, 此处仅给出「若此刻收盘」的预估。 */
+function navOf(list){ return (list||[]).map(Number).filter(function(v){ return isFinite(v)&&v>0; }); }
+function momScore(closes){
+  var s=closes.slice(); if(s.length<2) return null;
+  var y=s.map(function(v){ return Math.log(v); }), n=y.length;
+  var sx=0,sy=0; for(var i=0;i<n;i++){ sx+=i; sy+=y[i]; }
+  var mx=sx/n, my=sy/n, num=0, den=0;
+  for(var i2=0;i2<n;i2++){ var dx=i2-mx; num+=dx*(y[i2]-my); den+=dx*dx; }
+  if(!(den>0)) return null;
+  var slope=num/den, intercept=my-slope*mx;
+  var annualized=Math.pow(Math.exp(slope),250)-1;
+  var ssRes=0, mean=my;
+  for(var i3=0;i3<n;i3++){ var e=y[i3]-(slope*i3+intercept); ssRes+=e*e; }
+  var ssTot=0; for(var i4=0;i4<n;i4++){ var d2=y[i4]-mean; ssTot+=d2*d2; }
+  var r2=ssTot>0?(1-ssRes/ssTot):0;
+  return annualized*r2;
+}
+/* 三条腿的当日实时涨跌幅: 微盘/红利 = 当前持仓等权均值; 核心 = Σ目标ETF权重×涨跌幅 */
+function liveLegReturns(d){
+  function meanPct(list){
+    var ps=(list||[]).map(function(x){ return Number(x.pct_chg); })
+      .filter(function(v){ return isFinite(v); });
+    if(!ps.length) return null;
+    return ps.reduce(function(a,b){ return a+b; },0)/ps.length;
+  }
+  var out={};
+  out['质量微盘']=meanPct(d.b1&&d.b1.holdings);
+  out['红利成长']=meanPct(d.dividend&&d.dividend.holdings);
+  var t=(d.etf&&d.etf.targets)||[];
+  if(t.length){
+    /* 与 fetch_data.replay_virtual_nav 同口径: 组合收益 = Σ(权重×涨跌幅), 权重按总资产计,
+       未投满部分(如双轨各50%时剩一半现金)按 0 收益计入, 绝不归一化到满仓 */
+    var r=0, ok=true;
+    t.forEach(function(x){
+      var p=Number(x.pct_chg), ww=Number(x.weight);
+      if(!isFinite(p)||!isFinite(ww)){ ok=false; return; }
+      r+=ww*p;
+    });
+    out['核心资产']=ok?r:null;
+  } else out['核心资产']=0;               /* 目标为空=空仓, 当日收益 0 */
+  return out;
+}
+function renderLiveEstimate(d){
+  var box=$('mom-live-est'); if(!box) return;
+  if(!navLong||!navLong.dates||!navLong.nav_micro){ box.innerHTML=''; return; }
+  var LEGKEY={'质量微盘':'nav_micro','红利成长':'nav_div','核心资产':'nav_core'};
+  var legs=liveLegReturns(d), any=false, rows={};
+  /* 序列末点若已是今天(收盘后重跑), 末点即当日收盘净值, 不再追加实时点 */
+  var n0=new Date(), pad=function(x){ return ('0'+x).slice(-2); };
+  var todayISO=n0.getFullYear()+'-'+pad(n0.getMonth()+1)+'-'+pad(n0.getDate());
+  var lastISO=String(navLong.dates[navLong.dates.length-1]||'');
+  var hasToday=(lastISO===todayISO);
+  /* 滞后天数: 末点距今的自然日差, 用于提示数据未及时更新 */
+  var lagDays=null;
+  if(lastISO){
+    var pd=lastISO.split('-');
+    if(pd.length===3){
+      var t1=Date.UTC(+pd[0], +pd[1]-1, +pd[2]);
+      var t2=Date.UTC(n0.getFullYear(), n0.getMonth(), n0.getDate());
+      lagDays=Math.round((t2-t1)/86400000);
+    }
+  }
+  STRATS.forEach(function(leg){
+    var nav=navOf(navLong[LEGKEY[leg]]); if(nav.length<2) return;
+    var r=legs[leg];
+    var est=nav.slice();
+    if(!hasToday&&r!=null&&isFinite(r)){ est.push(nav[nav.length-1]*(1+r/100)); any=true; }
+    rows[leg]={est:est, moved:(!hasToday&&r!=null&&isFinite(r))};
+  });
+  /* 没有任何实时价可追加时整块隐藏: 否则预估与上方官方分数完全重复, 只是噪音 */
+  if(!any){ box.innerHTML=''; return; }
+  var h='<div class="live-est"><div class="live-est-title">盘中预估（末点=实时价，仅展示；槽位仍按收盘结果）</div>'
+       +'<div class="live-est-grid"><div class="le-head" style="text-align:start">策略</div>';
+  MOM_WS.forEach(function(w){ h+='<div class="le-head">'+w+'日</div>'; });
+  h+='</div>';
+  MOM_WS.forEach(function(w){ /* 每列找最大值, 标出若此刻收盘的领先者 */
+    var win=parseInt(w,10), best=null;
+    STRATS.forEach(function(leg){
+      var row=rows[leg]; if(!row||row.est.length<win) return;
+      var v=momScore(row.est.slice(-win));
+      if(v!=null&&(best==null||v>best)) best=v;
+    });
+    rows['__best_'+w]=best;
+  });
+  STRATS.forEach(function(leg){
+    var row=rows[leg]; if(!row) return;
+    h+='<div class="le-lab">'+esc(leg)+'</div>';
+    MOM_WS.forEach(function(w){
+      var win=parseInt(w,10);
+      if(row.est.length<win){ h+='<div class="le-cell"><span class="le-na">—</span></div>'; return; }
+      var v=momScore(row.est.slice(-win));
+      if(v==null){ h+='<div class="le-cell"><span class="le-na">—</span></div>'; return; }
+      var best=rows['__best_'+w], lead=(best!=null&&Math.abs(v-best)<1e-12)?' le-lead':'';
+      var mark=row.moved?'':'*';   /* * = 该腿无实时价, 末点为上一收盘 */
+      h+='<div class="le-cell'+lead+'" title="'+(row.moved?'末点=实时价':'无实时价, 末点为上一收盘')+'">'
+        +'<span class="le-val '+scoreCls(v)+'">'+fmtScore(v)+mark+'</span></div>';
+    });
+  });
+  h+='</div>';
+  var noLive=STRATS.filter(function(l){ return rows[l]&&!rows[l].moved; });
+  var msg=inSession()?'盘中实时价已更新（末点 '+lastISO+' + 实时涨跌）'
+                     :'非交易时段，末点即上一收盘价（'+lastISO+'）';
+  if(noLive.length) msg+='；'+noLive.join('/')+' 无实时价（*）';
+  if(lagDays!=null&&lagDays>3) msg+='；⚠ 净值序列滞后 '+lagDays+' 天，预估可能失真';
+  h+='<div class="live-est-note">'+esc(msg)+'</div></div>';
+  box.innerHTML=h;
 }
 
 /* ---------------- 微盘择时 ---------------- */
