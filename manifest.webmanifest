@@ -1,11 +1,11 @@
 {
-  "name": "因子动量多策略看板",
-  "short_name": "策略看板",
-  "description": "质量微盘 / 红利成长 / 核心资产 三子策略持仓与动量评分",
+  "name": "Quantos 因子动量多策略看板",
+  "short_name": "Quantos 策略",
+  "description": "Quantos 多策略持仓、动量、仓位与风险监控",
   "lang": "zh-CN",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2f6fed",
+  "background_color": "#f4f7f4",
+  "theme_color": "#f4f7f4",
   "icons": []
 }
