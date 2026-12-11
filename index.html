@@ -258,20 +258,6 @@
   .alloc-seg.on.a1{background:var(--up);} .alloc-seg.on.a2{background:var(--s2);} .alloc-seg.on.a3{background:var(--s3);}
   .alloc-pct{font-size:11px;line-height:15px;text-align:end;color:var(--c-text);}
 
-  /* 盘中预估动量分数: 只做展示, 不参与槽位决策(槽位仍按收盘结果) */
-  .live-est{margin-block-start:8px;display:grid;gap:3px;}
-  .live-est-title{font-size:10px;line-height:14px;color:var(--c-text3);display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
-  .live-est-grid{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));gap:3px;}
-  .le-head{font-size:10px;line-height:13px;color:var(--c-text3);text-align:center;}
-  .le-lab{font-size:10px;line-height:16px;color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .le-cell{border-radius:3px;background:var(--c-muted);padding:1px 0;text-align:center;font-size:10px;line-height:13px;}
-  .le-val{font-weight:500;color:var(--c-text);}
-  .le-delta{font-size:9px;margin-inline-start:1px;color:var(--c-text3);}
-  .le-delta.up{color:var(--up);} .le-delta.down{color:var(--down);}
-  .le-na{color:var(--c-text3);}
-  .le-cell.le-lead{box-shadow:inset 0 0 0 1px var(--c-text3);}
-  .live-est-note{font-size:9px;line-height:13px;color:var(--c-text3);overflow-wrap:anywhere;}
-
   /* ---------- 微立体卡片: 仅在悬停/按压时变换, 无持续渲染 ---------- */
   .bandbody,.momgrid{perspective:760px;}
   .tile,.mg-cell:not(.mg-head){
@@ -427,14 +413,13 @@
   <div class="mom">
     <div class="mh"><span class="mt">子策略多周期动量与仓位</span><span class="hint">5/10/15/20 日 · 得分=年化×R²</span></div>
     <div id="mom-body"></div>
-    <div id="mom-live-est"></div>
   </div>
 </div>
 
 <script id="fallback-data" type="application/json">
 {
  "meta": {
-  "generated_at": "2026-12-11 10:49:23",
+  "generated_at": "2026-12-11 11:00:24",
   "selection_date": "2026-12-10",
   "quote_date": "2026-12-10",
   "basis": {
@@ -465,148 +450,55 @@
   ]
  },
  "b1": {
-  "holdings": [
-   {
-    "code": "003011",
-    "name": "海象新材",
-    "total_mv": 15.2,
-    "holder_comp": 0.4787,
-    "report_period": "20260930",
-    "close": 15.25,
-    "pct_chg": 2.349,
-    "sw_l1": "轻工制造",
-    "sw_l2": "家居用品",
-    "is_new": false
-   },
-   {
-    "code": "300838",
-    "name": "浙江力诺",
-    "total_mv": 15.7,
-    "holder_comp": 0.2573,
-    "report_period": "20260930",
-    "close": 11.5,
-    "pct_chg": 2.7703,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   },
-   {
-    "code": "300645",
-    "name": "正元智慧",
-    "total_mv": 17.1,
-    "holder_comp": 0.476,
-    "report_period": "20260930",
-    "close": 11.75,
-    "pct_chg": 0.945,
-    "sw_l1": "计算机",
-    "sw_l2": "计算机设备",
-    "is_new": false
-   },
-   {
-    "code": "002136",
-    "name": "安 纳 达",
-    "total_mv": 19.5,
-    "holder_comp": 0.1747,
-    "report_period": "20260930",
-    "close": 9.23,
-    "pct_chg": 1.5402,
-    "sw_l1": "基础化工",
-    "sw_l2": "化学原料",
-    "is_new": false
-   },
-   {
-    "code": "300165",
-    "name": "天瑞仪器",
-    "total_mv": 20.1,
-    "holder_comp": 0.2047,
-    "report_period": "20260930",
-    "close": 4.13,
-    "pct_chg": 2.2277,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   },
-   {
-    "code": "002486",
-    "name": "嘉麟杰",
-    "total_mv": 20.5,
-    "holder_comp": 0.2667,
-    "report_period": "20260930",
-    "close": 2.48,
-    "pct_chg": 1.2245,
-    "sw_l1": "纺织服饰",
-    "sw_l2": "服装家纺",
-    "is_new": false
-   },
-   {
-    "code": "603176",
-    "name": "汇通集团",
-    "total_mv": 20.9,
-    "holder_comp": 0.3513,
-    "report_period": "20260930",
-    "close": 4.44,
-    "pct_chg": 1.139,
-    "sw_l1": "建筑装饰",
-    "sw_l2": "基础建设",
-    "is_new": false
-   },
-   {
-    "code": "002159",
-    "name": "三特索道",
-    "total_mv": 21.8,
-    "holder_comp": 0.316,
-    "report_period": "20260930",
-    "close": 13.54,
-    "pct_chg": 4.1538,
-    "sw_l1": "社会服务",
-    "sw_l2": "旅游及景区",
-    "is_new": false
-   },
-   {
-    "code": "002963",
-    "name": "豪尔赛",
-    "total_mv": 22.7,
-    "holder_comp": 0.388,
-    "report_period": "20260930",
-    "close": 15.44,
-    "pct_chg": 1.5789,
-    "sw_l1": "建筑装饰",
-    "sw_l2": "装修装饰Ⅱ",
-    "is_new": false
-   },
-   {
-    "code": "300112",
-    "name": "万讯自控",
-    "total_mv": 22.8,
-    "holder_comp": 0.1553,
-    "report_period": "20260930",
-    "close": 7.13,
-    "pct_chg": 4.699,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   }
-  ],
+  "holdings": [],
   "changes": {
    "new": [],
-   "exited": []
+   "exited": [
+    {
+     "code": "003011",
+     "name": "海象新材"
+    },
+    {
+     "code": "300838",
+     "name": "浙江力诺"
+    },
+    {
+     "code": "300645",
+     "name": "正元智慧"
+    },
+    {
+     "code": "002136",
+     "name": "安 纳 达"
+    },
+    {
+     "code": "300165",
+     "name": "天瑞仪器"
+    },
+    {
+     "code": "002486",
+     "name": "嘉麟杰"
+    },
+    {
+     "code": "603176",
+     "name": "汇通集团"
+    },
+    {
+     "code": "002159",
+     "name": "三特索道"
+    },
+    {
+     "code": "002963",
+     "name": "豪尔赛"
+    },
+    {
+     "code": "300112",
+     "name": "万讯自控"
+    }
+   ]
   },
   "pool_meta": {
-   "periods": [
-    "20260930"
-   ],
-   "selection_reports": {
-    "003011.SZ": "20260930",
-    "300838.SZ": "20260930",
-    "300645.SZ": "20260930",
-    "002136.SZ": "20260930",
-    "300165.SZ": "20260930",
-    "002486.SZ": "20260930",
-    "603176.SH": "20260930",
-    "002159.SZ": "20260930",
-    "002963.SZ": "20260930",
-    "300112.SZ": "20260930"
-   }
+   "periods": [],
+   "selection_reports": {}
   }
  },
  "etf": {
@@ -3532,546 +3424,8 @@
   }
  },
  "trends": {
-  "dates_micro": [
-   "2025-11-05",
-   "2025-11-06",
-   "2025-11-07",
-   "2025-11-10",
-   "2025-11-11",
-   "2025-11-12",
-   "2025-11-13",
-   "2025-11-14",
-   "2025-11-17",
-   "2025-11-18",
-   "2025-11-19",
-   "2025-11-20",
-   "2025-11-21",
-   "2025-11-24",
-   "2025-11-25",
-   "2025-11-26",
-   "2025-11-27",
-   "2025-11-28",
-   "2025-12-01",
-   "2025-12-02",
-   "2025-12-03",
-   "2025-12-04",
-   "2025-12-05",
-   "2025-12-08",
-   "2025-12-09",
-   "2025-12-10",
-   "2025-12-11",
-   "2025-12-12",
-   "2025-12-15",
-   "2025-12-16",
-   "2025-12-17",
-   "2025-12-18",
-   "2025-12-19",
-   "2025-12-22",
-   "2025-12-23",
-   "2025-12-24",
-   "2025-12-25",
-   "2025-12-26",
-   "2025-12-29",
-   "2025-12-30",
-   "2025-12-31",
-   "2026-01-05",
-   "2026-01-06",
-   "2026-01-07",
-   "2026-01-08",
-   "2026-01-09",
-   "2026-01-12",
-   "2026-01-13",
-   "2026-01-14",
-   "2026-01-15",
-   "2026-01-16",
-   "2026-01-19",
-   "2026-01-20",
-   "2026-01-21",
-   "2026-01-22",
-   "2026-01-23",
-   "2026-01-26",
-   "2026-01-27",
-   "2026-01-28",
-   "2026-01-29",
-   "2026-01-30",
-   "2026-02-02",
-   "2026-02-03",
-   "2026-02-04",
-   "2026-02-05",
-   "2026-02-06",
-   "2026-02-09",
-   "2026-02-10",
-   "2026-02-11",
-   "2026-02-12",
-   "2026-02-13",
-   "2026-02-24",
-   "2026-02-25",
-   "2026-02-26",
-   "2026-02-27",
-   "2026-03-02",
-   "2026-03-03",
-   "2026-03-04",
-   "2026-03-05",
-   "2026-03-06",
-   "2026-03-09",
-   "2026-03-10",
-   "2026-03-11",
-   "2026-03-12",
-   "2026-03-13",
-   "2026-03-16",
-   "2026-03-17",
-   "2026-03-18",
-   "2026-03-19",
-   "2026-03-20",
-   "2026-03-23",
-   "2026-03-24",
-   "2026-03-25",
-   "2026-03-26",
-   "2026-03-27",
-   "2026-03-30",
-   "2026-03-31",
-   "2026-04-01",
-   "2026-04-02",
-   "2026-04-03",
-   "2026-04-07",
-   "2026-04-08",
-   "2026-04-09",
-   "2026-04-10",
-   "2026-04-13",
-   "2026-04-14",
-   "2026-04-15",
-   "2026-04-16",
-   "2026-04-17",
-   "2026-04-20",
-   "2026-04-21",
-   "2026-04-22",
-   "2026-04-23",
-   "2026-04-24",
-   "2026-04-27",
-   "2026-04-28",
-   "2026-04-29",
-   "2026-04-30",
-   "2026-05-06",
-   "2026-05-07",
-   "2026-05-08",
-   "2026-05-11",
-   "2026-05-12",
-   "2026-05-13",
-   "2026-05-14",
-   "2026-05-15",
-   "2026-05-18",
-   "2026-05-19",
-   "2026-05-20",
-   "2026-05-21",
-   "2026-05-22",
-   "2026-05-25",
-   "2026-05-26",
-   "2026-05-27",
-   "2026-05-28",
-   "2026-05-29",
-   "2026-06-01",
-   "2026-06-02",
-   "2026-06-03",
-   "2026-06-04",
-   "2026-06-05",
-   "2026-06-08",
-   "2026-06-09",
-   "2026-06-10",
-   "2026-06-11",
-   "2026-06-12",
-   "2026-06-15",
-   "2026-06-16",
-   "2026-06-17",
-   "2026-06-18",
-   "2026-06-22",
-   "2026-06-23",
-   "2026-06-24",
-   "2026-06-25",
-   "2026-06-26",
-   "2026-06-29",
-   "2026-06-30",
-   "2026-07-01",
-   "2026-07-02",
-   "2026-07-03",
-   "2026-07-06",
-   "2026-07-07",
-   "2026-07-08",
-   "2026-07-09",
-   "2026-07-10",
-   "2026-07-13",
-   "2026-07-14",
-   "2026-07-15",
-   "2026-07-16",
-   "2026-07-17",
-   "2026-07-20",
-   "2026-07-21",
-   "2026-07-22",
-   "2026-07-23",
-   "2026-07-24",
-   "2026-07-27",
-   "2026-07-28",
-   "2026-07-29",
-   "2026-07-30",
-   "2026-07-31",
-   "2026-08-03",
-   "2026-08-04",
-   "2026-08-05",
-   "2026-08-06",
-   "2026-08-07",
-   "2026-08-10",
-   "2026-08-11",
-   "2026-08-12",
-   "2026-08-13",
-   "2026-08-14",
-   "2026-08-17",
-   "2026-08-18",
-   "2026-08-19",
-   "2026-08-20",
-   "2026-08-21",
-   "2026-08-24",
-   "2026-08-25",
-   "2026-08-26",
-   "2026-08-27",
-   "2026-08-28",
-   "2026-08-31",
-   "2026-09-01",
-   "2026-09-02",
-   "2026-09-03",
-   "2026-09-04",
-   "2026-09-07",
-   "2026-09-08",
-   "2026-09-09",
-   "2026-09-10",
-   "2026-09-11",
-   "2026-09-14",
-   "2026-09-15",
-   "2026-09-16",
-   "2026-09-17",
-   "2026-09-18",
-   "2026-09-21",
-   "2026-09-22",
-   "2026-09-23",
-   "2026-09-24",
-   "2026-09-28",
-   "2026-09-29",
-   "2026-09-30",
-   "2026-10-08",
-   "2026-10-09",
-   "2026-10-12",
-   "2026-10-13",
-   "2026-10-14",
-   "2026-10-15",
-   "2026-10-16",
-   "2026-10-19",
-   "2026-10-20",
-   "2026-10-21",
-   "2026-10-22",
-   "2026-10-23",
-   "2026-10-26",
-   "2026-10-27",
-   "2026-10-28",
-   "2026-10-29",
-   "2026-10-30",
-   "2026-11-02",
-   "2026-11-03",
-   "2026-11-04",
-   "2026-11-05",
-   "2026-11-06",
-   "2026-11-09",
-   "2026-11-10",
-   "2026-11-11",
-   "2026-11-12",
-   "2026-11-13",
-   "2026-11-16",
-   "2026-11-17",
-   "2026-11-18",
-   "2026-11-19",
-   "2026-11-20",
-   "2026-11-23",
-   "2026-11-24",
-   "2026-11-25",
-   "2026-11-26",
-   "2026-11-27",
-   "2026-11-30",
-   "2026-12-01",
-   "2026-12-02",
-   "2026-12-03",
-   "2026-12-04",
-   "2026-12-07",
-   "2026-12-08",
-   "2026-12-09",
-   "2026-12-10"
-  ],
-  "nav_micro": [
-   100.0,
-   100.3,
-   101.65,
-   102.74,
-   103.6,
-   103.57,
-   105.5,
-   106.35,
-   105.6,
-   103.61,
-   100.87,
-   99.33,
-   94.15,
-   94.87,
-   96.58,
-   97.69,
-   97.7,
-   100.5,
-   98.97,
-   99.68,
-   98.26,
-   96.4,
-   97.63,
-   97.62,
-   97.38,
-   95.84,
-   93.05,
-   91.1,
-   91.35,
-   89.5,
-   90.0,
-   91.09,
-   93.84,
-   94.29,
-   93.85,
-   94.64,
-   96.11,
-   96.34,
-   95.7,
-   95.07,
-   95.09,
-   96.04,
-   96.87,
-   95.75,
-   96.59,
-   97.01,
-   98.42,
-   97.9,
-   98.26,
-   97.94,
-   97.53,
-   99.22,
-   99.02,
-   100.23,
-   101.97,
-   102.76,
-   101.84,
-   101.49,
-   99.26,
-   98.4,
-   99.91,
-   98.92,
-   100.45,
-   101.49,
-   101.69,
-   102.26,
-   103.98,
-   105.32,
-   105.42,
-   105.02,
-   104.57,
-   106.2,
-   107.67,
-   108.42,
-   109.67,
-   105.7,
-   101.62,
-   101.63,
-   101.88,
-   105.25,
-   104.66,
-   107.44,
-   107.48,
-   105.53,
-   105.95,
-   105.65,
-   103.25,
-   104.51,
-   101.33,
-   97.22,
-   90.3,
-   95.36,
-   97.61,
-   96.18,
-   97.54,
-   98.83,
-   96.93,
-   97.71,
-   95.34,
-   90.94,
-   95.36,
-   98.98,
-   96.38,
-   96.75,
-   96.37,
-   96.46,
-   95.87,
-   98.01,
-   98.12,
-   99.62,
-   100.33,
-   100.28,
-   99.18,
-   99.93,
-   101.25,
-   102.12,
-   104.94,
-   105.95,
-   106.43,
-   109.33,
-   109.69,
-   108.24,
-   106.65,
-   106.46,
-   106.11,
-   106.74,
-   107.4,
-   108.21,
-   108.56,
-   104.86,
-   106.58,
-   102.79,
-   99.95,
-   97.62,
-   97.61,
-   94.06,
-   96.3,
-   93.85,
-   92.34,
-   91.15,
-   91.97,
-   89.97,
-   89.58,
-   88.75,
-   87.93,
-   89.3,
-   89.71,
-   90.76,
-   89.14,
-   90.59,
-   91.75,
-   92.65,
-   90.15,
-   88.66,
-   86.91,
-   84.51,
-   84.84,
-   87.39,
-   86.33,
-   88.45,
-   85.47,
-   83.08,
-   82.26,
-   81.78,
-   83.31,
-   79.37,
-   80.78,
-   81.98,
-   82.01,
-   78.16,
-   74.57,
-   74.6,
-   73.51,
-   76.08,
-   74.52,
-   77.17,
-   77.04,
-   77.89,
-   76.98,
-   80.0,
-   83.55,
-   85.0,
-   86.27,
-   88.08,
-   88.26,
-   90.18,
-   91.16,
-   91.07,
-   88.86,
-   89.81,
-   92.16,
-   90.8,
-   86.87,
-   90.29,
-   90.06,
-   90.45,
-   95.33,
-   96.41,
-   95.58,
-   96.34,
-   96.95,
-   97.45,
-   97.05,
-   95.45,
-   95.55,
-   98.52,
-   97.82,
-   95.83,
-   94.44,
-   91.9,
-   93.43,
-   90.54,
-   92.87,
-   94.15,
-   94.66,
-   97.17,
-   97.85,
-   98.56,
-   97.29,
-   94.1,
-   95.11,
-   93.68,
-   92.97,
-   92.57,
-   90.71,
-   91.45,
-   88.26,
-   85.02,
-   85.52,
-   84.25,
-   84.84,
-   83.94,
-   80.94,
-   82.18,
-   82.71,
-   79.89,
-   80.96,
-   80.24,
-   77.71,
-   80.07,
-   78.63,
-   80.37,
-   83.16,
-   81.01,
-   80.18,
-   82.06,
-   84.16,
-   83.19,
-   81.92,
-   80.07,
-   78.29,
-   77.23,
-   74.84,
-   70.24,
-   72.22,
-   72.03,
-   70.11,
-   69.06,
-   74.8,
-   77.21,
-   76.83,
-   78.19,
-   79.64,
-   75.25,
-   73.83,
-   76.56,
-   74.94,
-   76.65
-  ],
+  "dates_micro": [],
+  "nav_micro": [],
   "dates_div": [
    "2025-11-05",
    "2025-11-06",
@@ -5659,7 +5013,7 @@ function loadNavLong(){
   }).then(function(j){
     if(j && j.dates && j.nav_micro){
       navLong=j;
-      renderMomentum(ensureView());   /* 盘中预估依赖长净值序列, 到位后补渲染 */
+      renderMomentum(ensureView());   /* 长净值序列到位后补渲染动量区 */
       if(state.tab==='trend') renderChart(ensureView());
     }
   }).catch(function(){ /* 长历史文件缺失时静默降级, 只显示近一年回放 */ });
@@ -5823,119 +5177,8 @@ function renderMomentum(d){
     h+='</div>';
   });
   $('mom-body').innerHTML=h+'</div>';
-  renderLiveEstimate(d);
 }
 
-/* ---------------- 盘中预估动量分数（只展示，不参与槽位决策） ----------------
-   口径与 fetch_data.momentum_score 完全一致: 对数净值等权回归, 得分=年化×R²。
-   末点用实时价替换: 当日净值 = 上一交易日净值 × (1 + 当前篮子涨跌幅/100)。
-   槽位仍由收盘后 Actions 的结果决定, 此处仅给出「若此刻收盘」的预估。 */
-function navOf(list){ return (list||[]).map(Number).filter(function(v){ return isFinite(v)&&v>0; }); }
-function momScore(closes){
-  var s=closes.slice(); if(s.length<2) return null;
-  var y=s.map(function(v){ return Math.log(v); }), n=y.length;
-  var sx=0,sy=0; for(var i=0;i<n;i++){ sx+=i; sy+=y[i]; }
-  var mx=sx/n, my=sy/n, num=0, den=0;
-  for(var i2=0;i2<n;i2++){ var dx=i2-mx; num+=dx*(y[i2]-my); den+=dx*dx; }
-  if(!(den>0)) return null;
-  var slope=num/den, intercept=my-slope*mx;
-  var annualized=Math.pow(Math.exp(slope),250)-1;
-  var ssRes=0, mean=my;
-  for(var i3=0;i3<n;i3++){ var e=y[i3]-(slope*i3+intercept); ssRes+=e*e; }
-  var ssTot=0; for(var i4=0;i4<n;i4++){ var d2=y[i4]-mean; ssTot+=d2*d2; }
-  var r2=ssTot>0?(1-ssRes/ssTot):0;
-  return annualized*r2;
-}
-/* 三条腿的当日实时涨跌幅: 微盘/红利 = 当前持仓等权均值; 核心 = Σ目标ETF权重×涨跌幅 */
-function liveLegReturns(d){
-  function meanPct(list){
-    var ps=(list||[]).map(function(x){ return Number(x.pct_chg); })
-      .filter(function(v){ return isFinite(v); });
-    if(!ps.length) return null;
-    return ps.reduce(function(a,b){ return a+b; },0)/ps.length;
-  }
-  var out={};
-  out['质量微盘']=meanPct(d.b1&&d.b1.holdings);
-  out['红利成长']=meanPct(d.dividend&&d.dividend.holdings);
-  var t=(d.etf&&d.etf.targets)||[];
-  if(t.length){
-    /* 与 fetch_data.replay_virtual_nav 同口径: 组合收益 = Σ(权重×涨跌幅), 权重按总资产计,
-       未投满部分(如双轨各50%时剩一半现金)按 0 收益计入, 绝不归一化到满仓 */
-    var r=0, ok=true;
-    t.forEach(function(x){
-      var p=Number(x.pct_chg), ww=Number(x.weight);
-      if(!isFinite(p)||!isFinite(ww)){ ok=false; return; }
-      r+=ww*p;
-    });
-    out['核心资产']=ok?r:null;
-  } else out['核心资产']=0;               /* 目标为空=空仓, 当日收益 0 */
-  return out;
-}
-function renderLiveEstimate(d){
-  var box=$('mom-live-est'); if(!box) return;
-  if(!navLong||!navLong.dates||!navLong.nav_micro){ box.innerHTML=''; return; }
-  var LEGKEY={'质量微盘':'nav_micro','红利成长':'nav_div','核心资产':'nav_core'};
-  var legs=liveLegReturns(d), any=false, rows={};
-  /* 序列末点若已是今天(收盘后重跑), 末点即当日收盘净值, 不再追加实时点 */
-  var n0=new Date(), pad=function(x){ return ('0'+x).slice(-2); };
-  var todayISO=n0.getFullYear()+'-'+pad(n0.getMonth()+1)+'-'+pad(n0.getDate());
-  var lastISO=String(navLong.dates[navLong.dates.length-1]||'');
-  var hasToday=(lastISO===todayISO);
-  /* 滞后天数: 末点距今的自然日差, 用于提示数据未及时更新 */
-  var lagDays=null;
-  if(lastISO){
-    var pd=lastISO.split('-');
-    if(pd.length===3){
-      var t1=Date.UTC(+pd[0], +pd[1]-1, +pd[2]);
-      var t2=Date.UTC(n0.getFullYear(), n0.getMonth(), n0.getDate());
-      lagDays=Math.round((t2-t1)/86400000);
-    }
-  }
-  STRATS.forEach(function(leg){
-    var nav=navOf(navLong[LEGKEY[leg]]); if(nav.length<2) return;
-    var r=legs[leg];
-    var est=nav.slice();
-    if(!hasToday&&r!=null&&isFinite(r)){ est.push(nav[nav.length-1]*(1+r/100)); any=true; }
-    rows[leg]={est:est, moved:(!hasToday&&r!=null&&isFinite(r))};
-  });
-  /* 没有任何实时价可追加时整块隐藏: 否则预估与上方官方分数完全重复, 只是噪音 */
-  if(!any){ box.innerHTML=''; return; }
-  var h='<div class="live-est"><div class="live-est-title">盘中预估（末点=实时价，仅展示；槽位仍按收盘结果）</div>'
-       +'<div class="live-est-grid"><div class="le-head" style="text-align:start">策略</div>';
-  MOM_WS.forEach(function(w){ h+='<div class="le-head">'+w+'日</div>'; });
-  h+='</div>';
-  MOM_WS.forEach(function(w){ /* 每列找最大值, 标出若此刻收盘的领先者 */
-    var win=parseInt(w,10), best=null;
-    STRATS.forEach(function(leg){
-      var row=rows[leg]; if(!row||row.est.length<win) return;
-      var v=momScore(row.est.slice(-win));
-      if(v!=null&&(best==null||v>best)) best=v;
-    });
-    rows['__best_'+w]=best;
-  });
-  STRATS.forEach(function(leg){
-    var row=rows[leg]; if(!row) return;
-    h+='<div class="le-lab">'+esc(leg)+'</div>';
-    MOM_WS.forEach(function(w){
-      var win=parseInt(w,10);
-      if(row.est.length<win){ h+='<div class="le-cell"><span class="le-na">—</span></div>'; return; }
-      var v=momScore(row.est.slice(-win));
-      if(v==null){ h+='<div class="le-cell"><span class="le-na">—</span></div>'; return; }
-      var best=rows['__best_'+w], lead=(best!=null&&Math.abs(v-best)<1e-12)?' le-lead':'';
-      var mark=row.moved?'':'*';   /* * = 该腿无实时价, 末点为上一收盘 */
-      h+='<div class="le-cell'+lead+'" title="'+(row.moved?'末点=实时价':'无实时价, 末点为上一收盘')+'">'
-        +'<span class="le-val '+scoreCls(v)+'">'+fmtScore(v)+mark+'</span></div>';
-    });
-  });
-  h+='</div>';
-  var noLive=STRATS.filter(function(l){ return rows[l]&&!rows[l].moved; });
-  var msg=inSession()?'盘中实时价已更新（末点 '+lastISO+' + 实时涨跌）'
-                     :'非交易时段，末点即上一收盘价（'+lastISO+'）';
-  if(noLive.length) msg+='；'+noLive.join('/')+' 无实时价（*）';
-  if(lagDays!=null&&lagDays>3) msg+='；⚠ 净值序列滞后 '+lagDays+' 天，预估可能失真';
-  h+='<div class="live-est-note">'+esc(msg)+'</div></div>';
-  box.innerHTML=h;
-}
 
 /* ---------------- 微盘择时 ---------------- */
 var QUAD_CLS={'双热':'q-hot','双冷':'q-cold','低活跃·高情绪':'q-hot','高活跃·低情绪':'q-cold',
