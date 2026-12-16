@@ -7,6 +7,7 @@
 <meta name="description" content="Quantos 因子动量多策略看板：质量微盘、红利成长与核心资产的持仓、动量、仓位和风险监控。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f7f4">
+<link rel="preconnect" href="https://qt.gtimg.cn" crossorigin>
 <style>
   :root{
     /* 独立站点主题: 浅色默认; 红涨蓝跌 */
@@ -365,7 +366,587 @@
   .panel li,.panel p{line-height:19px;}
 }
 </style>
-<link rel="stylesheet" href="theme.css">
+<style>
+/* Quantos shared interface theme.
+   Keep palette, shell, navigation and responsive primitives here so future
+   Quantos sites can share the same visual language without sharing data code. */
+
+/* Primitive → semantic → legacy component tokens */
+:root{
+  /* Shared Quantos light palette and type scale (also used by ETF Watch). */
+  --q-page:#f3f5f2;
+  --q-surface:#ffffff;
+  --q-surface-soft:#f7f9f6;
+  --q-selected:#eff4f0;
+  --q-ink:#1d2922;
+  --q-ink-secondary:#526158;
+  --q-ink-muted:#78857c;
+  --q-line:#e1e6e1;
+  --q-line-strong:#ccd5cd;
+  --q-green:#235f47;
+  --q-green-soft:#edf4ef;
+  --q-red:#c4555d;
+  --q-amber:#a57b27;
+  --q-body-size:13px;
+  --q-control-size:12px;
+  --q-label-size:10px;
+  --q-title-size:26px;
+  --q-kpi-size:22px;
+  --q-panel-title-size:13px;
+  --q-radius:6px;
+
+  --surface-page:var(--q-page);
+  --surface-panel:var(--q-surface);
+  --surface-raised:var(--q-surface-soft);
+  --surface-selected:var(--q-selected);
+  --text-primary:var(--q-ink);
+  --text-secondary:var(--q-ink-secondary);
+  --text-muted:var(--q-ink-muted);
+  --line-subtle:var(--q-line);
+  --line-strong:var(--q-line-strong);
+  --interactive-accent:var(--q-green);
+  --positive:var(--q-red);
+  --negative:var(--q-green);
+
+  --up:var(--positive);
+  --down:var(--negative);
+  --c-text:var(--text-primary);
+  --c-text2:var(--text-secondary);
+  --c-text3:var(--text-muted);
+  --c-text4:var(--text-muted);
+  --c-muted:var(--surface-raised);
+  --hairline:var(--line-subtle);
+  --c-bg:var(--surface-panel);
+  --s2:oklch(.58 .08 185);
+  --s3:var(--q-amber);
+  --s4:oklch(.68 .015 150);
+  --chg:var(--q-amber);
+  color-scheme:light;
+}
+
+html[data-theme="dark"]{
+  --q-page:oklch(.20 .018 155);
+  --q-surface:oklch(.235 .018 155);
+  --q-surface-soft:oklch(.27 .02 155);
+  --q-selected:oklch(.32 .035 155);
+  --q-ink:oklch(.91 .012 145);
+  --q-ink-secondary:oklch(.78 .018 145);
+  --q-ink-muted:oklch(.68 .018 145);
+  --q-line:oklch(.35 .02 155);
+  --q-line-strong:oklch(.48 .025 155);
+  --q-green:oklch(.70 .10 158);
+  --q-green-soft:oklch(.29 .035 158);
+  --q-red:oklch(.70 .13 15);
+  --q-amber:oklch(.73 .11 80);
+  --s2:oklch(.68 .08 185);
+  --s4:oklch(.58 .015 150);
+  --positive:var(--q-red);
+  --negative:var(--q-green);
+  --up:var(--positive);
+  --down:var(--negative);
+  --c-text:var(--text-primary);
+  --c-text2:var(--text-secondary);
+  --c-text3:var(--text-muted);
+  --c-text4:var(--text-muted);
+  --c-muted:var(--surface-raised);
+  --hairline:var(--line-subtle);
+  --c-bg:var(--surface-panel);
+  --chg:var(--q-amber);
+  color-scheme:dark;
+}
+
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]):not([data-theme="dark"]){
+    --q-page:oklch(.20 .018 155);
+    --q-surface:oklch(.235 .018 155);
+    --q-surface-soft:oklch(.27 .02 155);
+    --q-selected:oklch(.32 .035 155);
+    --q-ink:oklch(.91 .012 145);
+    --q-ink-secondary:oklch(.78 .018 145);
+    --q-ink-muted:oklch(.68 .018 145);
+    --q-line:oklch(.35 .02 155);
+    --q-line-strong:oklch(.48 .025 155);
+    --q-green:oklch(.70 .10 158);
+    --q-green-soft:oklch(.29 .035 158);
+    --q-red:oklch(.70 .13 15);
+    --q-amber:oklch(.73 .11 80);
+    --s2:oklch(.68 .08 185);
+    --s4:oklch(.58 .015 150);
+    --positive:var(--q-red);
+    --negative:var(--q-green);
+    --up:var(--positive);
+    --down:var(--negative);
+    --c-text:var(--text-primary);
+    --c-text2:var(--text-secondary);
+    --c-text3:var(--text-muted);
+    --c-text4:var(--text-muted);
+    --c-muted:var(--surface-raised);
+    --hairline:var(--line-subtle);
+    --c-bg:var(--surface-panel);
+    --chg:var(--q-amber);
+    color-scheme:dark;
+  }
+}
+
+html{background:var(--surface-page);scroll-behavior:smooth;}
+body{
+  min-width:320px;
+  min-height:100dvh;
+  overflow-x:hidden;
+  background:var(--surface-page);
+  color:var(--text-primary);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:var(--q-body-size);
+  line-height:1.5;
+}
+button,a{outline:none;-webkit-tap-highlight-color:transparent;}
+button:focus-visible,a:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:3px;}
+a{color:inherit;text-decoration:none;}
+svg{flex:none;}
+::selection{background:var(--surface-selected);color:var(--text-primary);}
+
+.root{
+  box-sizing:border-box;
+  width:100%;
+  max-width:1440px;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:0 24px 24px;
+  color:var(--text-primary);
+  font-size:var(--q-body-size);
+}
+.num,.kpi .val,.tile .pc,.mg-val,.alloc-pct,.dtable,.mc-stats .val,.rk-c .val{
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
+
+/* Shared site shell */
+.topbar{
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  gap:16px;
+  border-bottom:1px solid var(--line-subtle);
+}
+.brand{display:inline-flex;align-items:center;min-height:44px;gap:9px;white-space:nowrap;}
+.brand-mark{width:18px;height:18px;color:var(--interactive-accent);}
+.brand-word{font-size:12px;font-weight:700;letter-spacing:.08em;line-height:1;}
+.brand-slash{color:var(--line-strong);font-size:12px;}
+.brand-product{font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--text-secondary);}
+.site-nav{
+  display:flex;
+  align-items:center;
+  box-sizing:border-box;
+  height:36px;
+  gap:2px;
+  margin-left:16px;
+  padding:2px;
+  border:1px solid var(--line-subtle);
+  border-radius:5px;
+  background:var(--surface-raised);
+}
+.site-nav-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  padding:0 10px;
+  border-radius:3px;
+  color:var(--text-muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+.site-nav-link:hover{background:var(--surface-selected);color:var(--interactive-accent);}
+.site-nav-link[aria-current="page"]{background:var(--surface-panel);color:var(--interactive-accent);box-shadow:0 1px 3px color-mix(in srgb,var(--text-primary) 10%,transparent);font-weight:600;}
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.connection{display:inline-flex;align-items:center;gap:6px;color:var(--interactive-accent);font-size:11px;white-space:nowrap;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--interactive-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--interactive-accent) 12%,transparent);}
+
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0 12px;}
+.page-heading h1{margin:0;font-size:var(--q-title-size);font-weight:720;line-height:1.25;letter-spacing:-.025em;}
+.page-heading p{margin:4px 0 0;color:var(--text-muted);font-size:11px;line-height:1.5;}
+.heading-note{color:var(--text-muted);font-size:11px;text-align:right;white-space:nowrap;}
+
+.status-strip{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:4px 10px;
+  border:1px solid color-mix(in srgb,var(--interactive-accent) 18%,var(--line-subtle));
+  border-radius:5px;
+  background:var(--q-green-soft);
+}
+.status-copy{display:flex;align-items:center;flex:1;min-width:0;gap:8px;color:var(--text-secondary);font-size:13px;line-height:20px;}
+.status-copy::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--interactive-accent);}
+#hd-meta{min-width:0;overflow-wrap:anywhere;}
+.linkbtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  min-height:36px;
+  box-sizing:border-box;
+  padding:0 12px;
+  border:1px solid transparent;
+  border-radius:5px;
+  color:var(--text-secondary);
+  font-size:var(--q-control-size);
+  line-height:20px;
+  white-space:nowrap;
+}
+.linkbtn:hover{border-color:var(--line-subtle);background:var(--surface-panel);color:var(--text-primary);}
+.linkbtn:active{background:var(--surface-selected);}
+.linkbtn[aria-pressed="true"]{background:var(--surface-selected);color:var(--text-primary);}
+.linkbtn.err{color:var(--up);}
+
+/* Headline metrics */
+.kpi{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-top:8px;
+  overflow:hidden;
+  border:1px solid var(--line-subtle);
+  border-radius:var(--q-radius);
+  background:var(--surface-panel);
+}
+.kpi .cell{box-sizing:border-box;min-width:0;padding:9px 14px 8px;}
+.kpi .cell+.cell{border-left:1px solid var(--line-subtle);}
+.kpi .cell:first-child{padding-left:14px;}
+.kpi .lab{font-size:var(--q-label-size);line-height:15px;color:var(--text-secondary);}
+.kpi .val{margin-top:3px;font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:var(--q-kpi-size);font-weight:600;line-height:1.1;letter-spacing:-.035em;}
+.kpi .sub{margin-top:3px;font-size:9px;line-height:14px;color:var(--text-muted);white-space:normal;}
+
+/* Desktop tabs become the mobile bottom navigation. */
+.tabs{display:flex;align-items:center;gap:22px;min-height:38px;margin-top:10px;border-bottom:1px solid var(--line-subtle);}
+.tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  gap:7px;
+  box-sizing:border-box;
+  padding:0 4px;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+  color:var(--text-secondary);
+  font-size:var(--q-control-size);
+  line-height:18px;
+}
+.tab svg{width:16px;height:16px;stroke-width:1.7;}
+.tab:hover{color:var(--text-primary);background:var(--surface-raised);}
+.tab[aria-selected="true"]{border-bottom-color:var(--interactive-accent);color:var(--interactive-accent);font-weight:600;}
+
+/* Shared data panels */
+.dashboard-panel,.mom{
+  box-sizing:border-box;
+  margin-top:10px;
+  padding:16px;
+  border:1px solid var(--line-subtle);
+  border-radius:var(--q-radius);
+  background:var(--surface-panel);
+}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0;}
+.band{min-width:0;margin:0;}
+.band+.band{padding-top:20px;border-top:1px solid var(--line-subtle);}
+.bandhead{display:flex;align-items:baseline;gap:10px;height:auto;min-height:24px;}
+.bandhead .bn{font-size:14px;font-weight:650;line-height:24px;}
+.bandhead .bm{font-size:12px;line-height:20px;color:var(--text-secondary);}
+.bandbody{gap:6px;margin-top:10px;overflow:visible;border-radius:6px;}
+.tile{
+  min-height:76px;
+  gap:2px;
+  box-sizing:border-box;
+  padding:8px 4px;
+  border:1px solid transparent;
+  border-radius:6px;
+  box-shadow:none;
+  transform:none;
+  transition:none;
+}
+button.tile:hover{border-color:var(--line-strong);}
+.tile.is-tilting,.mg-cell.is-tilting{box-shadow:none;transform:none;}
+.tile .nm{font-size:14px;font-weight:550;line-height:20px;}
+.tile .sb,.code{font-size:12px;line-height:16px;color:var(--text-secondary);}
+.tile .pc{font-size:16px;font-weight:650;line-height:22px;}
+.tile.t-row{flex-direction:row;min-height:58px;gap:16px;padding:8px 16px;}
+.tile .bdg{top:4px;right:4px;font-size:12px;line-height:16px;padding:0 4px;color:var(--surface-panel);}
+.bandchg{font-size:12px;line-height:18px;}
+.legend{gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line-subtle);font-size:12px;line-height:20px;color:var(--text-secondary);}
+
+/* Momentum and allocation */
+.mom{border-top:1px solid var(--line-subtle);}
+.mom .mh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;}
+.mom .mt{font-size:var(--q-panel-title-size);font-weight:650;line-height:22px;}
+.mom .hint{font-size:12px;line-height:20px;color:var(--text-secondary);}
+.alloc{display:grid;gap:9px;margin:16px 0 20px;}
+.alloc-title{font-size:13px;line-height:20px;color:var(--text-secondary);}
+.alloc-note{font-size:12px;line-height:20px;color:var(--text-secondary);}
+.alloc-row{grid-template-columns:88px minmax(0,1fr) 48px;gap:12px;min-height:24px;}
+.alloc-lab{font-size:13px;line-height:20px;}
+.alloc-bar{height:12px;gap:3px;}
+.alloc-seg{border-radius:2px;}
+.alloc-pct{font-size:14px;line-height:20px;}
+.momgrid{gap:12px;margin-top:16px;}
+.mg-col{gap:6px;grid-template-rows:24px 48px repeat(3,56px);}
+.mg-cell{border-radius:6px;box-shadow:none;transform:none;transition:none;}
+.mg-head{height:auto;font-size:13px;line-height:24px;}
+.mg-name{font-size:13px;line-height:18px;}
+.mg-val{font-size:16px;font-weight:650;line-height:22px;}
+.mg-slot{gap:2px;font-size:12px;line-height:16px;}
+.mg-challenger{font-size:12px;line-height:16px;}
+.mg-rank{top:3px;left:5px;font-size:12px;line-height:16px;}
+
+/* Detail, trend and risk views */
+.detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:32px;margin:0;}
+.detail h4{margin-bottom:10px;font-size:14px;line-height:22px;color:var(--text-primary);}
+.table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+.dtable{font-size:13px;line-height:22px;}
+.dtable th{padding:4px;color:var(--text-secondary);}
+.dtable td{padding:4px;}
+
+/* Holdings tables: quiet chrome, strong numeric hierarchy. */
+.detail>div{min-width:0;}
+.detail h4{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:var(--q-panel-title-size);font-weight:650;line-height:20px;}
+.detail h4 .rt{color:var(--text-secondary);font-size:12px;font-weight:400;text-align:right;}
+.detail .dtable{border-spacing:0;border-collapse:separate;font-size:13px;line-height:20px;}
+.detail .dtable th{
+  padding:8px 10px;
+  border-bottom:1px solid var(--line-subtle);
+  background:var(--surface-raised);
+  color:var(--text-secondary);
+  font-size:11px;
+  font-weight:500;
+  line-height:18px;
+}
+.detail .dtable th:first-child{border-radius:5px 0 0 0;}
+.detail .dtable th:last-child{border-radius:0 5px 0 0;}
+.detail .dtable td{
+  height:52px;
+  box-sizing:border-box;
+  padding:7px 10px;
+  border-bottom:1px solid var(--line-subtle);
+  color:var(--text-primary);
+  font-size:13px;
+  font-weight:550;
+  vertical-align:middle;
+}
+.detail .dtable tr:last-child td{border-bottom:0;}
+.detail .dtable tr:not(:first-child):hover{background:var(--surface-raised);}
+.detail .dtable tr.pick{background:var(--surface-selected);}
+.detail .dtable td.num{font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em;}
+.detail .security-link{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  gap:1px;
+  color:var(--text-primary);
+  text-align:left;
+  white-space:normal;
+}
+.detail .security-link:hover{text-decoration:none;}
+.detail .security-link:hover .security-name{color:var(--interactive-accent);}
+.detail .security-name{font-size:13px;font-weight:650;line-height:20px;}
+.detail .security-link .code{display:block;color:var(--text-muted);font-size:12px;font-weight:400;line-height:16px;letter-spacing:.025em;}
+.detail .dtable td:last-child>span.up,
+.detail .dtable td:last-child>span.down,
+.detail .dtable td:last-child>span.flat{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:66px;
+  box-sizing:border-box;
+  padding:3px 6px;
+  border-radius:4px;
+  font-size:12px;
+  font-weight:650;
+  line-height:18px;
+}
+.detail .dtable td:last-child>span.up{background:color-mix(in srgb,var(--up) 10%,transparent);}
+.detail .dtable td:last-child>span.down{background:color-mix(in srgb,var(--down) 10%,transparent);}
+.detail .dtable td:last-child>span.flat{background:var(--surface-raised);}
+.detail .signal{margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--surface-raised);}
+.signal,.trk{font-size:13px;line-height:22px;}
+.livemark,.est-sub,.est-thsub{font-size:12px;}
+.est-main{font-size:13px;}
+.tr-h{gap:10px;flex-wrap:wrap;}
+.tr-t{font-size:var(--q-panel-title-size);font-weight:650;line-height:22px;}
+.tr-s{font-size:12px;line-height:20px;color:var(--text-secondary);}
+.chart-legend{gap:6px;margin-top:10px;}
+.lgchip{min-height:36px;padding:4px 10px;font-size:12px;}
+.axis{font-size:12px;}
+.mc-note,.mc-legend,.mc-th{font-size:13px;line-height:22px;}
+.mc-stats .lab,.rk-c .lab{font-size:12px;line-height:18px;}
+.mc-stats .val,.rk-c .val{font-size:22px;line-height:28px;}
+.mc-stats .sub,.rk-c .u,.rk-c .pct{font-size:12px;line-height:18px;}
+.rk-grid{border-color:var(--line-subtle);border-radius:8px;}
+.rk-c{padding:12px;}
+.rk-chip{min-height:36px;padding:4px 12px;font-size:12px;}
+.panel li,.panel p{font-size:13px;line-height:22px;}
+
+/* Security popover stays above the mobile navigation. */
+.security-popover{z-index:50;border-color:var(--line-subtle);border-radius:10px;background:var(--surface-panel);box-shadow:0 16px 40px color-mix(in srgb,var(--text-primary) 16%,transparent);}
+.security-close{width:44px;height:44px;flex-basis:44px;line-height:44px;}
+.security-title strong{font-size:16px;}
+.security-title span,.security-item .lab,.security-date{font-size:12px;}
+.security-item .val{font-size:14px;}
+
+.site-footer{display:flex;justify-content:space-between;gap:16px;padding:24px 0 4px;color:var(--text-muted);font-size:12px;line-height:20px;}
+
+@media (min-width:1600px){
+  .root{max-width:1520px;}
+}
+
+@media (max-width:1180px) and (min-width:901px){
+  .detail{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .detail>div:last-child{grid-column:1/-1;}
+}
+
+@media (max-width:900px){
+  .connection{display:none;}
+  .site-nav{margin-left:auto;}
+  .topbar-actions{margin-left:0;}
+  .detail{grid-template-columns:1fr;gap:24px;}
+  .kpi .cell{padding:9px 12px 8px;}
+  .kpi .cell:first-child{padding-left:12px;}
+  .kpi .val{font-size:22px;}
+}
+
+@media (max-width:640px){
+  .root{
+    padding:0 10px calc(84px + env(safe-area-inset-bottom));
+    padding-left:max(10px,env(safe-area-inset-left));
+    padding-right:max(10px,env(safe-area-inset-right));
+  }
+  .topbar{min-height:52px;gap:8px;}
+  .brand{gap:7px;}
+  .brand-product,.brand-slash{display:none;}
+  .brand-word{font-size:12px;letter-spacing:.04em;}
+  .site-nav{height:50px;gap:2px;margin-left:auto;}
+  .site-nav-link{min-height:44px;padding:0 7px;font-size:12px;}
+  .topbar-actions{gap:0;}
+  .topbar-actions .linkbtn{padding:0 7px;}
+  .page-heading{padding:12px 0 10px;}
+  .page-heading h1{font-size:22px;line-height:1.25;font-weight:720;}
+  .page-heading p{margin-top:3px;font-size:10px;line-height:1.4;}
+  .heading-note{display:none;}
+  .status-strip{gap:6px;padding:4px 6px 4px 10px;}
+  .status-copy{font-size:12px;line-height:18px;}
+  .status-strip .linkbtn{min-height:44px;padding:0 8px;}
+  .linkbtn{min-height:44px;font-size:12px;}
+
+  .kpi{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;}
+  .kpi .cell{padding:7px 6px;text-align:center;}
+  .kpi .cell:first-child{padding-left:6px;}
+  .kpi .cell:nth-child(3){border-left:1px solid var(--line-subtle);padding-left:6px;}
+  .kpi .cell:nth-child(n+3){border-top:0;}
+  .kpi .lab{font-size:9px;line-height:14px;white-space:nowrap;}
+  .kpi .val{display:block;margin-top:3px;font-size:18px;line-height:22px;}
+  .kpi .sub{display:none;}
+
+  .tabs{
+    position:fixed;
+    z-index:40;
+    right:0;
+    bottom:0;
+    left:0;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;
+    margin:0;
+    padding:4px 8px calc(4px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-strong);
+    border-bottom:0;
+    background:color-mix(in srgb,var(--surface-panel) 97%,transparent);
+    box-shadow:none;
+    backdrop-filter:blur(12px);
+  }
+  .tab{
+    flex-direction:column;
+    min-width:0;
+    min-height:52px;
+    gap:3px;
+    margin:0;
+    padding:4px 2px;
+    border:0;
+    border-radius:5px;
+    font-size:10px;
+    line-height:16px;
+  }
+  .tab svg{width:19px;height:19px;}
+  .tab[aria-selected="true"]{border:0;background:var(--surface-selected);color:var(--interactive-accent);}
+
+  .dashboard-panel,.mom{margin-top:8px;padding:12px;border-radius:var(--q-radius);}
+  .mapwrap{gap:16px;}
+  .band+.band{padding-top:16px;}
+  .bandhead{gap:8px;flex-wrap:wrap;}
+  .bandhead .bn{font-size:13px;}
+  .bandhead .bm{font-size:12px;}
+  .bandbody{flex-wrap:wrap;gap:4px;height:auto!important;}
+  .tile{flex:0 1 calc(20% - 4px);min-width:0;min-height:72px;padding:7px 2px;}
+  .tile .nm{font-size:12px;line-height:18px;}
+  .tile .sb,.code{font-size:12px;line-height:15px;letter-spacing:-.025em;}
+  .tile .pc{font-size:14px;line-height:20px;}
+  .tile.t-row{flex:1 1 100%;min-height:56px;gap:12px;padding:8px;}
+  .tile .bdg{font-size:12px;}
+  .legend{gap:10px;font-size:12px;}
+
+  .mom .mh{display:block;}
+  .mom .mt{font-size:13px;}
+  .mom .hint{display:block;margin-top:2px;}
+  .alloc{margin:14px 0 16px;gap:8px;}
+  .alloc-row{grid-template-columns:68px minmax(0,1fr) 40px;gap:8px;}
+  .alloc-lab,.alloc-title,.alloc-note{font-size:12px;}
+  .momgrid{gap:4px;margin-top:12px;}
+  .mg-col{gap:4px;grid-template-rows:20px 50px repeat(3,54px);}
+  .mg-head{font-size:12px;line-height:20px;}
+  .mg-name{font-size:12px;line-height:16px;}
+  .mg-val{font-size:15px;line-height:20px;}
+  .mg-slot{font-size:12px;line-height:15px;}
+  .mg-challenger,.mg-rank{font-size:12px;line-height:15px;}
+
+  .detail{grid-template-columns:1fr;gap:0;}
+  .detail>div{min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  .detail>div+div{margin-top:20px;padding-top:20px;border-top:1px solid var(--line-subtle);}
+  .detail .dtable{min-width:320px;font-size:12px;line-height:20px;}
+  .detail .dtable th,.detail .dtable td{padding:7px 4px;}
+  .detail .dtable td{height:50px;font-size:12px;}
+  .detail .security-name{font-size:12px;}
+  .detail .dtable td:last-child>span.up,
+  .detail .dtable td:last-child>span.down,
+  .detail .dtable td:last-child>span.flat{
+    min-width:60px;
+    padding:2px 5px;
+    font-size:12px;
+  }
+  .dtable{min-width:300px;font-size:13px;}
+  .dtable th,.dtable td{padding:5px 4px;}
+  .lgchip{min-height:44px;}
+  .mc-stats{gap:0;}
+  .mc-stats .val,.rk-c .val{font-size:18px;line-height:24px;}
+  .rk-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .rk-c{padding:10px;}
+  .rk-chip{min-height:44px;}
+  .security-popover{bottom:calc(78px + env(safe-area-inset-bottom))!important;max-height:65dvh;}
+  .site-footer{display:block;padding-top:20px;}
+  .site-footer span{display:block;}
+  .site-footer span+span{margin-top:4px;}
+}
+
+@media (max-width:390px){
+  .brand-word{font-size:11px;}
+  .site-nav-link{padding-right:5px;padding-left:5px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+</style>
 </head>
 <body>
 <div class="root" id="app">
@@ -448,4686 +1029,7 @@
   <footer class="site-footer"><span>数据仅供策略观察，不构成投资建议。</span><span>QUANTOS · 多端同步</span></footer>
 </div>
 
-<script id="fallback-data" type="application/json">
-{
- "meta": {
-  "generated_at": "2026-12-16 13:31:43",
-  "selection_date": "2026-12-15",
-  "quote_date": "2026-12-15",
-  "basis": {
-   "micro": "2026-12-11",
-   "dividend": "2026-11-30",
-   "core": "2026-12-15"
-  },
-  "source": "Tushare(主) / Wind 万得(备)",
-  "backup_used": [],
-  "caliber_notes": [
-   "估值/财务选股快照取 T-1 交易日(昨收口径), 与原聚宽脚本 avoid_future_data 语义一致",
-   "ST 过滤用名称匹配(含\"ST\"/\"退\"), 原脚本用聚宽 is_st 标记",
-   "ROE 单季口径: 聚宽 get_history_fundamentals(interval=\"1q\") 返回单季 ROE, 与 Tushare fina_indicator_vip.q_roe 同口径, 故 roe_sq 直接取 q_roe(缺失才回退 roe_waa 累计差分); EPS 单季仍用累计值差分(Tushare fina_indicator.eps 与聚宽 indicator.eps 同为累计口径, 3月期直接取、其余减上期)",
-   "财报取数: 用 fina_indicator_vip 按报告期整批取全市场(单期约5000行, 6000/页), 再筛已披露记录; 原按 50 只/批 + fina_indicator 翻页会因单次上限100行截断, 实测丢掉 25%~48% 股票的期中报告期, 导致 ROE 5季序列断裂",
-   "财报可见性按自然日截到实际选股日的前一天(而非基准交易日): A股定期报告法定披露截止日(4-30/8-31/10-31)常落周末, 只截到基准交易日会漏掉截止日当天披露的整批报告 —— 如2026三季报截止10-31(周六), 基准日10-30只看到6027条, 截到11-01才看全6697条; 十年30个月度周期中18个受影响, 累计漏看14665条。估值/行情/股息仍严格用基准交易日, 只有财务与股东披露按自然日放宽",
-   "股息率用 Tushare daily_basic.dv_ttm(过去12个月现金分红/总市值), 原脚本为近365天登记日分红合计/总市值; 两种口径实测等价: 补全近两年分红记录(按登记日逐自然日拉 14946 条)后自算聚宽口径, 红利价值池 15 期 45 名额命中 28 vs 28(62.2% 完全打平), 红利低波池 20 期 75 名额 47 vs 46(62.7% vs 61.3%)、两口径入选名单同名率 86.7%, 故沿用 dv_ttm 不再自算(自算需全市场分红明细缓存, Actions 每日重建成本高)",
-   "质量微盘每周、红利每月调仓均重新查询财务与股东披露: 按每只股票ann_date<=选股基准日选择最新报告(含年报), 财务逐股取最近6期并计算连续5个单季指标, 不再按统一月份切换季度",
-   "红利成长为聚宽双池: 红利低波(股息率前10%且>3%→Beta最低50%→5只) + 红利价值(PE 5~50/单季ROE 5~100/单季营收同比 5~100/累计净利同比 10~100→股息率前10%且>3%→3只), 合并去重不强行补足8只",
-   "红利价值的营收同比用 Tushare 单季 q_sales_yoy 而非累计 or_yoy: 聚宽 indicator.inc_total_revenue_year_on_year 释义为\"一定期间内营业总收入与上年同期的增长百分比\", 定稿每季度重选时以最新单季为准; 用累计口径会把当期营收下滑但单季回升的票误杀(2026-10-30 的 605117 德业股份 dv_ttm 仅排第 8 而被截断, 换单季口径后回到价值池前 5)",
-   "低波Beta为近似口径: 过去252个交易日个股与中证全指(000985.CSI)收益做半衰期63日指数加权回归, 停牌收益按0, 有效观测不足22个视为缺失, 与聚宽raw_beta定义逐条一致, 唯一差异是市场收益聚宽用\"全A按流通市值加权\"; 实测把市场收益换成全A加权只让低波池15期75名额命中从47升到48(62.7%→64.0%), 两个市场基准日收益相关0.9891(但一年累计收益差30个百分点), 代价是每期多252次全市场双接口拉取(单期148秒, 全历史回溯无法承受), 故保留中证全指近似",
-   "核心资产为聚宽 V4 双轨定稿: ETF池(黄金/纳指100/双创50/能源化工/恒生科技), 短轨25日(年化上限7/无R²门槛) + 长轨230日(年化上限0.8/R²≥0.6)各半仓, 两轨同选合并满仓; 动量窗口为 days-1 根昨收 + T日开盘价(对齐聚宽09:30竞价后决策), 近期加权对数回归(权重1→2), 得分=年化×R²; 溢价率用120日中位数与最新值双层过滤(预筛最新-中位≤20%, 选中后再判≤10%), 不满足则空仓持现金",
-   "成长腿降级: 2026-11-13 起成长腿以双创50(159781)为主序列, 创业板100(159915)仅在主序列当期取不到可用数据时顶替; \"取不到\"指 T日开盘价缺失或可用历史不足 days-1 个交易日 —— 任一命中即该轨当日改按含创业板100的池子重算排名(两轨各自独立降级, 互不影响), 降级事实写入 tracks[*].note; 双创50 可用但动量跑输时照常由四项否决/排名决出, 不算降级。净值缺失不算\"取不到\": 聚宽 calculate_etf_premium 取不到净值时 return 0, 0, 该 ETF 仍有 score 照常参与排名, 看板 etf_premium_rank 逐位对齐同一行为(展示层 fund_premiums 仍如实留空)",
-   "溢价率口径: Tushare fund_nav.unit_nav 与聚宽 get_extras(unit_net_value) 同为复权前单位净值, 按 nav_date 与收盘价逐日配对(纳指100 净值常比行情晚1个交易日, 因此必须按日期对齐而非按位置); 513100(纳指100)历史份额折算使 unit_nav 与二级市场价长期偏离约5%~25%, 其溢价读数偏高, 实际防护来自双层过滤将其挡出, 未改口径",
-   "质量微盘为 ROEC v7 选股链(无季节审查): 剔次新/688/北交所/ST → PB>0且eps>0前50% → ROE近5季改善前10% → 股东合成分(HHI/CR1/FLNINS加权0.3/0.5/0.2)前50%硬过滤 → 总市值升序前10; 股东数据整体缺失时回退不过滤",
-   "股东因子取最新报告期: 在 ann_date<=可见截断日 的已披露范围内, 逐股取 end_date 最大的那一期(含年报), 不按固定历史窗口取数; 聚宽脚本 _holder_factors 用的是 [选股日-250天, 选股日-120天] 窗口, 两者在新一期定期报告披露后会取到不同报告期 —— 实测 2026-12-08 选股日 603768 常青股份因看板多纳入 20260930 三季报, holder_comp 分位由 0.4900 抬到 0.5000 恰好卡在 <0.5 边界被剔除, 聚宽侧保留, 属口径差异而非数据错误",
-   "选股基准按各子策略真实调仓周期钉死(对齐聚宽调度): 质量微盘每周一09:26选股→基准为上周五, 红利每月首个交易日→基准为前一交易日, 核心资产日频→T-1; 周内/月内名单保持不变",
-   "备用源为 Wind 万得插件(仅 Tushare 缺数/失败时启用, meta.backup_used 留痕; 中证红利 Wind 代码为 000922.CSI)"
-  ]
- },
- "b1": {
-  "holdings": [
-   {
-    "code": "003011",
-    "name": "海象新材",
-    "total_mv": 16.1,
-    "holder_comp": 0.466,
-    "report_period": "20260930",
-    "close": 15.73,
-    "pct_chg": -1.1935,
-    "sw_l1": "轻工制造",
-    "sw_l2": "家居用品",
-    "is_new": false
-   },
-   {
-    "code": "300838",
-    "name": "浙江力诺",
-    "total_mv": 16.2,
-    "holder_comp": 0.244,
-    "report_period": "20260930",
-    "close": 11.71,
-    "pct_chg": -0.7627,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   },
-   {
-    "code": "300645",
-    "name": "正元智慧",
-    "total_mv": 17.1,
-    "holder_comp": 0.4607,
-    "report_period": "20260930",
-    "close": 11.76,
-    "pct_chg": -1.425,
-    "sw_l1": "计算机",
-    "sw_l2": "计算机设备",
-    "is_new": false
-   },
-   {
-    "code": "002136",
-    "name": "安 纳 达",
-    "total_mv": 20.1,
-    "holder_comp": 0.1633,
-    "report_period": "20260930",
-    "close": 9.41,
-    "pct_chg": -0.3178,
-    "sw_l1": "基础化工",
-    "sw_l2": "化学原料",
-    "is_new": false
-   },
-   {
-    "code": "300165",
-    "name": "天瑞仪器",
-    "total_mv": 20.8,
-    "holder_comp": 0.1933,
-    "report_period": "20260930",
-    "close": 4.18,
-    "pct_chg": 0.0,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   },
-   {
-    "code": "002486",
-    "name": "嘉麟杰",
-    "total_mv": 20.9,
-    "holder_comp": 0.2553,
-    "report_period": "20260930",
-    "close": 2.54,
-    "pct_chg": 1.6,
-    "sw_l1": "纺织服饰",
-    "sw_l2": "服装家纺",
-    "is_new": false
-   },
-   {
-    "code": "603176",
-    "name": "汇通集团",
-    "total_mv": 21.4,
-    "holder_comp": 0.3413,
-    "report_period": "20260930",
-    "close": 4.5,
-    "pct_chg": -1.3158,
-    "sw_l1": "建筑装饰",
-    "sw_l2": "基础建设",
-    "is_new": false
-   },
-   {
-    "code": "603768",
-    "name": "常青股份",
-    "total_mv": 21.8,
-    "holder_comp": 0.4633,
-    "report_period": "20260930",
-    "close": 9.09,
-    "pct_chg": -0.1099,
-    "sw_l1": "汽车",
-    "sw_l2": "汽车零部件",
-    "is_new": false
-   },
-   {
-    "code": "300112",
-    "name": "万讯自控",
-    "total_mv": 22.8,
-    "holder_comp": 0.146,
-    "report_period": "20260930",
-    "close": 7.07,
-    "pct_chg": 1.4347,
-    "sw_l1": "机械设备",
-    "sw_l2": "通用设备",
-    "is_new": false
-   },
-   {
-    "code": "002963",
-    "name": "豪尔赛",
-    "total_mv": 23.3,
-    "holder_comp": 0.3767,
-    "report_period": "20260930",
-    "close": 15.49,
-    "pct_chg": -1.6508,
-    "sw_l1": "建筑装饰",
-    "sw_l2": "装修装饰Ⅱ",
-    "is_new": false
-   }
-  ],
-  "changes": {
-   "new": [],
-   "exited": []
-  },
-  "pool_meta": {
-   "periods": [
-    "20260930"
-   ],
-   "selection_reports": {
-    "003011.SZ": "20260930",
-    "300838.SZ": "20260930",
-    "300645.SZ": "20260930",
-    "002136.SZ": "20260930",
-    "300165.SZ": "20260930",
-    "002486.SZ": "20260930",
-    "603176.SH": "20260930",
-    "603768.SH": "20260930",
-    "300112.SZ": "20260930",
-    "002963.SZ": "20260930"
-   }
-  }
- },
- "etf": {
-  "tracks": {
-   "短轨": {
-    "days": 25,
-    "max_annualized": 7.0,
-    "min_r2": 0.0,
-    "pick": "159981",
-    "pick_name": "能源化工",
-    "note": null,
-    "detail": {
-     "518880": {
-      "name": "黄金ETF",
-      "annualized": -0.19,
-      "r2": 0.1,
-      "score": -0.02,
-      "median_premium": -0.0,
-      "latest_premium": 0.0,
-      "pass": false
-     },
-     "513100": {
-      "name": "纳指100",
-      "annualized": -0.35,
-      "r2": 0.3,
-      "score": -0.1,
-      "median_premium": 0.13,
-      "latest_premium": 0.21,
-      "pass": false
-     },
-     "159781": {
-      "name": "双创50",
-      "annualized": 0.4,
-      "r2": 0.05,
-      "score": 0.02,
-      "median_premium": 0.0,
-      "latest_premium": -0.0,
-      "pass": false
-     },
-     "159981": {
-      "name": "能源化工",
-      "annualized": 0.51,
-      "r2": 0.24,
-      "score": 0.12,
-      "median_premium": -0.0,
-      "latest_premium": -0.01,
-      "pass": true
-     },
-     "513130": {
-      "name": "恒生科技",
-      "annualized": -0.4,
-      "r2": 0.26,
-      "score": -0.1,
-      "median_premium": -0.01,
-      "latest_premium": -0.0,
-      "pass": false
-     }
-    }
-   },
-   "慢轨": {
-    "days": 230,
-    "max_annualized": 0.8,
-    "min_r2": 0.6,
-    "pick": null,
-    "pick_name": null,
-    "note": null,
-    "detail": {
-     "518880": {
-      "name": "黄金ETF",
-      "annualized": -0.3,
-      "r2": 0.77,
-      "score": -0.23,
-      "median_premium": -0.0,
-      "latest_premium": 0.0,
-      "pass": false
-     },
-     "513100": {
-      "name": "纳指100",
-      "annualized": 0.25,
-      "r2": 0.54,
-      "score": 0.14,
-      "median_premium": 0.13,
-      "latest_premium": 0.21,
-      "pass": false
-     },
-     "159781": {
-      "name": "双创50",
-      "annualized": -0.34,
-      "r2": 0.16,
-      "score": -0.05,
-      "median_premium": 0.0,
-      "latest_premium": -0.0,
-      "pass": false
-     },
-     "159981": {
-      "name": "能源化工",
-      "annualized": 0.36,
-      "r2": 0.51,
-      "score": 0.18,
-      "median_premium": -0.0,
-      "latest_premium": -0.01,
-      "pass": false
-     },
-     "513130": {
-      "name": "恒生科技",
-      "annualized": -0.41,
-      "r2": 0.86,
-      "score": -0.35,
-      "median_premium": -0.01,
-      "latest_premium": -0.0,
-      "pass": false
-     }
-    }
-   }
-  },
-  "targets": [
-   {
-    "code": "159981",
-    "name": "能源化工",
-    "weight": 0.5,
-    "close": 1.764,
-    "pct_chg": 0.2843,
-    "premium_pct": -1.0,
-    "is_new": false
-   }
-  ],
-  "cash": false,
-  "changes": {
-   "new": [],
-   "exited": []
-  },
-  "pool": [
-   {
-    "code": "518880",
-    "name": "黄金ETF",
-    "close": 7.563,
-    "pct_chg": -0.1452,
-    "open": 7.513,
-    "premium_pct": 0.0
-   },
-   {
-    "code": "513100",
-    "name": "纳指100",
-    "close": 2.09,
-    "pct_chg": -0.0956,
-    "open": 2.082,
-    "premium_pct": 21.0
-   },
-   {
-    "code": "159781",
-    "name": "双创50",
-    "close": 0.739,
-    "pct_chg": 0.5442,
-    "open": 0.725,
-    "premium_pct": -0.0
-   },
-   {
-    "code": "159915",
-    "name": "创业板100",
-    "close": 2.346,
-    "pct_chg": 0.2564,
-    "open": 2.317,
-    "premium_pct": 0.0
-   },
-   {
-    "code": "159981",
-    "name": "能源化工",
-    "close": 1.764,
-    "pct_chg": 0.2843,
-    "open": 1.752,
-    "premium_pct": -1.0
-   },
-   {
-    "code": "513130",
-    "name": "恒生科技",
-    "close": 0.444,
-    "pct_chg": -0.8929,
-    "open": 0.443,
-    "premium_pct": -0.0
-   }
-  ]
- },
- "dividend": {
-  "holdings": [
-   {
-    "code": "600941",
-    "name": "中国移动",
-    "pb": 1.59,
-    "pe": 16.2,
-    "pe_ttm": 17.4,
-    "dv_ttm": 4.59,
-    "pool": "红利低波",
-    "report_period": "20260930",
-    "close": 105.34,
-    "pct_chg": 0.3238,
-    "sw_l1": "通信",
-    "sw_l2": "通信服务",
-    "is_new": false
-   },
-   {
-    "code": "600803",
-    "name": "新奥股份",
-    "pb": 2.83,
-    "pe": 13.7,
-    "pe_ttm": 15.5,
-    "dv_ttm": 4.63,
-    "pool": "红利低波",
-    "report_period": "20260930",
-    "close": 21.42,
-    "pct_chg": -0.0467,
-    "sw_l1": "公用事业",
-    "sw_l2": "燃气Ⅱ",
-    "is_new": false
-   },
-   {
-    "code": "601166",
-    "name": "兴业银行",
-    "pb": 0.49,
-    "pe": 5.3,
-    "pe_ttm": 5.5,
-    "dv_ttm": 5.44,
-    "pool": "红利低波",
-    "report_period": "20260930",
-    "close": 19.31,
-    "pct_chg": -0.3612,
-    "sw_l1": "银行",
-    "sw_l2": "股份制银行Ⅱ",
-    "is_new": false
-   },
-   {
-    "code": "601077",
-    "name": "渝农商行",
-    "pb": 0.55,
-    "pe": 6.5,
-    "pe_ttm": 6.1,
-    "dv_ttm": 4.59,
-    "pool": "红利低波",
-    "report_period": "20260930",
-    "close": 6.99,
-    "pct_chg": -1.2712,
-    "sw_l1": "银行",
-    "sw_l2": "农商行Ⅱ",
-    "is_new": false
-   },
-   {
-    "code": "600887",
-    "name": "伊利股份",
-    "pb": 3.61,
-    "pe": 17.7,
-    "pe_ttm": 20.6,
-    "dv_ttm": 4.25,
-    "pool": "红利低波",
-    "report_period": "20260930",
-    "close": 34.86,
-    "pct_chg": 0.4032,
-    "sw_l1": "食品饮料",
-    "sw_l2": "饮料乳品",
-    "is_new": false
-   },
-   {
-    "code": "002532",
-    "name": "天山铝业",
-    "pb": 1.41,
-    "pe": 9.6,
-    "pe_ttm": 5.8,
-    "dv_ttm": 9.4,
-    "pool": "红利价值",
-    "report_period": "20260930",
-    "close": 10.17,
-    "pct_chg": 0.3949,
-    "sw_l1": "有色金属",
-    "sw_l2": "工业金属",
-    "is_new": false
-   },
-   {
-    "code": "601919",
-    "name": "中远海控",
-    "pb": 1.1,
-    "pe": 8.6,
-    "pe_ttm": 7.7,
-    "dv_ttm": 4.98,
-    "pool": "红利价值",
-    "report_period": "20260930",
-    "close": 17.43,
-    "pct_chg": 0.23,
-    "sw_l1": "交通运输",
-    "sw_l2": "航运港口",
-    "is_new": false
-   },
-   {
-    "code": "600285",
-    "name": "羚锐制药",
-    "pb": 3.87,
-    "pe": 17.6,
-    "pe_ttm": 16.2,
-    "dv_ttm": 4.66,
-    "pool": "红利价值",
-    "report_period": "20260930",
-    "close": 27.2,
-    "pct_chg": 1.1152,
-    "sw_l1": "医药生物",
-    "sw_l2": "中药Ⅱ",
-    "is_new": false
-   }
-  ],
-  "changes": {
-   "new": [],
-   "exited": []
-  }
- },
- "strategy_scores": {
-  "质量微盘": {
-   "5": 6.0688,
-   "10": 0.0065,
-   "15": 1.8696,
-   "20": 0.7069
-  },
-  "红利成长": {
-   "5": 0.2367,
-   "10": 0.4514,
-   "15": 0.5304,
-   "20": 0.1224
-  },
-  "核心资产": {
-   "5": -0.4449,
-   "10": -0.5197,
-   "15": -0.5163,
-   "20": -0.3674
-  }
- },
- "rotation": {
-  "date": "20261215",
-  "initialized": true,
-  "slots": {
-   "5": {
-    "owner": "质量微盘",
-    "challenger": "质量微盘",
-    "status": "hold",
-    "today": 6.068808,
-    "yesterday": 3.04132,
-    "rise": null,
-    "note": "现任连任，无需rise确认"
-   },
-   "10": {
-    "owner": "红利成长",
-    "challenger": "红利成长",
-    "status": "hold",
-    "today": 0.451351,
-    "yesterday": 0.494659,
-    "rise": null,
-    "note": "现任连任，无需rise确认"
-   },
-   "15": {
-    "owner": "质量微盘",
-    "challenger": "质量微盘",
-    "status": "hold",
-    "today": 1.869647,
-    "yesterday": 2.315571,
-    "rise": null,
-    "note": "现任连任，无需rise确认"
-   },
-   "20": {
-    "owner": "质量微盘",
-    "challenger": "质量微盘",
-    "status": "hold",
-    "today": 0.706879,
-    "yesterday": 0.222126,
-    "rise": null,
-    "note": "现任连任，无需rise确认"
-   }
-  },
-  "weights": {
-   "质量微盘": 0.6000000000000001,
-   "红利成长": 0.2,
-   "核心资产": 0.0
-  },
-  "cash": 0.19999999999999996
- },
- "microcap": {
-  "signal": {
-   "date": "2026-12-15",
-   "池换手率%": 1.99,
-   "量能分位%": 0.0,
-   "量能状态": "冰点",
-   "成交额MA10亿": 147.6,
-   "较近90日高点回撤%": 32.0,
-   "池指数": 2031.4,
-   "指数vsMA20": "上方",
-   "活跃分位%": 0.0,
-   "情绪分位%": 16.0,
-   "情绪非零分位%": 0.0,
-   "象限": "双冷",
-   "涨停数_市场": 41,
-   "涨停数_微盘400": 1,
-   "涨停数_L1": 0,
-   "最高连板_市场": 5,
-   "最高连板_400": 1,
-   "最高连板_L1": 0,
-   "晋级率_400%": null,
-   "打板溢价_400%": null,
-   "炸板数_400": 0
-  },
-  "tier": {
-   "市场": {
-    "lu": 41,
-    "ld": 31,
-    "broken": 30,
-    "streak": 5,
-    "adv": 16.0,
-    "prem": 0.12
-   },
-   "微盘400": {
-    "lu": 1,
-    "ld": 1,
-    "broken": 0,
-    "streak": 1,
-    "adv": null,
-    "prem": null
-   },
-   "L1": {
-    "lu": 0,
-    "ld": 0,
-    "broken": 0,
-    "streak": 0,
-    "adv": null,
-    "prem": null
-   }
-  },
-  "trend": [
-   {
-    "date": "2026-06-23",
-    "turn": 3.04,
-    "amt_pct": null,
-    "lu400": 6,
-    "senti_pct": 77.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-06-24",
-    "turn": 2.98,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 14.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-06-25",
-    "turn": 2.62,
-    "amt_pct": null,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-06-26",
-    "turn": 2.6,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-06-29",
-    "turn": 3.02,
-    "amt_pct": null,
-    "lu400": 6,
-    "senti_pct": 77.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-06-30",
-    "turn": 2.64,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 55.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-01",
-    "turn": 3.36,
-    "amt_pct": null,
-    "lu400": 10,
-    "senti_pct": 94.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-02",
-    "turn": 3.12,
-    "amt_pct": null,
-    "lu400": 7,
-    "senti_pct": 83.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-03",
-    "turn": 3.15,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 55.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-06",
-    "turn": 2.7,
-    "amt_pct": null,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-07",
-    "turn": 2.53,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-08",
-    "turn": 2.12,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 26.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-09",
-    "turn": 2.31,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 26.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-10",
-    "turn": 2.99,
-    "amt_pct": null,
-    "lu400": 7,
-    "senti_pct": 83.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-13",
-    "turn": 2.7,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 26.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-14",
-    "turn": 2.61,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-15",
-    "turn": 2.57,
-    "amt_pct": null,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-16",
-    "turn": 2.57,
-    "amt_pct": null,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-17",
-    "turn": 3.05,
-    "amt_pct": null,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-20",
-    "turn": 3.58,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 26.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-21",
-    "turn": 3.95,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-22",
-    "turn": 2.6,
-    "amt_pct": null,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-23",
-    "turn": 2.65,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-24",
-    "turn": 2.09,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-27",
-    "turn": 2.4,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-28",
-    "turn": 2.33,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-29",
-    "turn": 2.68,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-30",
-    "turn": 2.77,
-    "amt_pct": null,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-07-31",
-    "turn": 2.82,
-    "amt_pct": null,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-03",
-    "turn": 2.87,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-04",
-    "turn": 2.75,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-05",
-    "turn": 2.53,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-06",
-    "turn": 2.67,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-07",
-    "turn": 2.46,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-10",
-    "turn": 2.93,
-    "amt_pct": null,
-    "lu400": 6,
-    "senti_pct": 77.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-11",
-    "turn": 2.39,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-12",
-    "turn": 2.16,
-    "amt_pct": null,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-13",
-    "turn": 2.36,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-14",
-    "turn": 2.19,
-    "amt_pct": null,
-    "lu400": 7,
-    "senti_pct": 84.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-17",
-    "turn": 2.52,
-    "amt_pct": null,
-    "lu400": 6,
-    "senti_pct": 77.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-18",
-    "turn": 2.48,
-    "amt_pct": null,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-19",
-    "turn": 2.74,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-20",
-    "turn": 2.57,
-    "amt_pct": null,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-21",
-    "turn": 2.35,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-24",
-    "turn": 2.49,
-    "amt_pct": null,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-25",
-    "turn": 2.77,
-    "amt_pct": null,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-26",
-    "turn": 2.3,
-    "amt_pct": null,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-27",
-    "turn": 2.22,
-    "amt_pct": null,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-28",
-    "turn": 2.58,
-    "amt_pct": null,
-    "lu400": 7,
-    "senti_pct": 84.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-08-31",
-    "turn": 3.15,
-    "amt_pct": null,
-    "lu400": 6,
-    "senti_pct": 78.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-09-01",
-    "turn": 3.06,
-    "amt_pct": null,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "数据不足"
-   },
-   {
-    "date": "2026-09-02",
-    "turn": 2.65,
-    "amt_pct": 21.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-03",
-    "turn": 2.68,
-    "amt_pct": 23.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-04",
-    "turn": 2.89,
-    "amt_pct": 37.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-09-07",
-    "turn": 2.58,
-    "amt_pct": 17.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-08",
-    "turn": 2.75,
-    "amt_pct": 28.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-09",
-    "turn": 2.58,
-    "amt_pct": 16.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-10",
-    "turn": 2.43,
-    "amt_pct": 10.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-11",
-    "turn": 2.89,
-    "amt_pct": 36.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-14",
-    "turn": 2.47,
-    "amt_pct": 11.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-09-15",
-    "turn": 2.5,
-    "amt_pct": 12.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-16",
-    "turn": 2.3,
-    "amt_pct": 5.0,
-    "lu400": 6,
-    "senti_pct": 78.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-09-17",
-    "turn": 2.41,
-    "amt_pct": 9.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-18",
-    "turn": 2.42,
-    "amt_pct": 9.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-21",
-    "turn": 2.89,
-    "amt_pct": 36.0,
-    "lu400": 6,
-    "senti_pct": 78.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-09-22",
-    "turn": 2.92,
-    "amt_pct": 38.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-09-23",
-    "turn": 2.51,
-    "amt_pct": 13.0,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-24",
-    "turn": 2.42,
-    "amt_pct": 9.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-28",
-    "turn": 2.58,
-    "amt_pct": 17.0,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-09-29",
-    "turn": 2.6,
-    "amt_pct": 19.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-09-30",
-    "turn": 2.5,
-    "amt_pct": 12.0,
-    "lu400": 3,
-    "senti_pct": 42.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-08",
-    "turn": 2.94,
-    "amt_pct": 39.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-09",
-    "turn": 3.2,
-    "amt_pct": 55.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-12",
-    "turn": 2.84,
-    "amt_pct": 34.0,
-    "lu400": 9,
-    "senti_pct": 93.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-10-13",
-    "turn": 3.16,
-    "amt_pct": 52.0,
-    "lu400": 6,
-    "senti_pct": 78.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-14",
-    "turn": 2.8,
-    "amt_pct": 33.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-15",
-    "turn": 3.02,
-    "amt_pct": 45.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-16",
-    "turn": 3.06,
-    "amt_pct": 46.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-19",
-    "turn": 2.9,
-    "amt_pct": 38.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-10-20",
-    "turn": 2.41,
-    "amt_pct": 9.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-10-21",
-    "turn": 2.4,
-    "amt_pct": 8.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-22",
-    "turn": 2.64,
-    "amt_pct": 21.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-23",
-    "turn": 3.61,
-    "amt_pct": 75.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-26",
-    "turn": 2.9,
-    "amt_pct": 38.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-27",
-    "turn": 2.6,
-    "amt_pct": 18.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-10-28",
-    "turn": 2.72,
-    "amt_pct": 26.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-10-29",
-    "turn": 2.49,
-    "amt_pct": 12.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-10-30",
-    "turn": 3.2,
-    "amt_pct": 55.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-02",
-    "turn": 3.65,
-    "amt_pct": 76.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "高活跃·低情绪"
-   },
-   {
-    "date": "2026-11-03",
-    "turn": 2.88,
-    "amt_pct": 35.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-04",
-    "turn": 3.41,
-    "amt_pct": 65.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "高活跃·低情绪"
-   },
-   {
-    "date": "2026-11-05",
-    "turn": 3.21,
-    "amt_pct": 55.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-06",
-    "turn": 2.53,
-    "amt_pct": 13.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-09",
-    "turn": 2.61,
-    "amt_pct": 19.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-10",
-    "turn": 2.41,
-    "amt_pct": 8.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-11",
-    "turn": 2.61,
-    "amt_pct": 19.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-11-12",
-    "turn": 2.66,
-    "amt_pct": 22.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-13",
-    "turn": 2.39,
-    "amt_pct": 7.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-16",
-    "turn": 2.35,
-    "amt_pct": 6.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-17",
-    "turn": 2.6,
-    "amt_pct": 18.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-11-18",
-    "turn": 2.45,
-    "amt_pct": 10.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-19",
-    "turn": 2.43,
-    "amt_pct": 9.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-20",
-    "turn": 3.02,
-    "amt_pct": 44.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-23",
-    "turn": 3.47,
-    "amt_pct": 68.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "高活跃·低情绪"
-   },
-   {
-    "date": "2026-11-24",
-    "turn": 2.8,
-    "amt_pct": 31.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-25",
-    "turn": 2.87,
-    "amt_pct": 34.0,
-    "lu400": 4,
-    "senti_pct": 56.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-11-26",
-    "turn": 2.76,
-    "amt_pct": 29.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-11-27",
-    "turn": 3.48,
-    "amt_pct": 69.0,
-    "lu400": 7,
-    "senti_pct": 84.0,
-    "quad": "双热"
-   },
-   {
-    "date": "2026-11-30",
-    "turn": 3.17,
-    "amt_pct": 53.0,
-    "lu400": 5,
-    "senti_pct": 68.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-12-01",
-    "turn": 2.83,
-    "amt_pct": 32.0,
-    "lu400": 2,
-    "senti_pct": 27.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-02",
-    "turn": 2.49,
-    "amt_pct": 11.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-03",
-    "turn": 2.62,
-    "amt_pct": 19.0,
-    "lu400": 10,
-    "senti_pct": 94.0,
-    "quad": "低活跃·高情绪"
-   },
-   {
-    "date": "2026-12-04",
-    "turn": 2.96,
-    "amt_pct": 39.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-07",
-    "turn": 2.54,
-    "amt_pct": 14.0,
-    "lu400": 1,
-    "senti_pct": 15.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-08",
-    "turn": 2.65,
-    "amt_pct": 21.0,
-    "lu400": 3,
-    "senti_pct": 43.0,
-    "quad": "过渡带"
-   },
-   {
-    "date": "2026-12-09",
-    "turn": 2.16,
-    "amt_pct": 1.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-10",
-    "turn": 2.28,
-    "amt_pct": 3.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-11",
-    "turn": 2.4,
-    "amt_pct": 7.0,
-    "lu400": 2,
-    "senti_pct": 28.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-14",
-    "turn": 2.29,
-    "amt_pct": 3.0,
-    "lu400": 0,
-    "senti_pct": 5.0,
-    "quad": "双冷"
-   },
-   {
-    "date": "2026-12-15",
-    "turn": 1.99,
-    "amt_pct": 0.0,
-    "lu400": 1,
-    "senti_pct": 16.0,
-    "quad": "双冷"
-   }
-  ],
-  "risk": {
-   "date": "2026-12-15",
-   "signals": [
-    {
-     "key": "breadth10",
-     "label": "微盘400宽度",
-     "unit": "%",
-     "hint": "close>MA20 占比 · 250日分位",
-     "value": 84.0,
-     "pct": 85.6,
-     "z": null,
-     "level": "hot"
-    },
-    {
-     "key": "pb_spread",
-     "label": "PB价差",
-     "unit": "倍",
-     "hint": "全A小/大市值组 PB 中位数比 · 750日分位",
-     "value": 0.7864,
-     "pct": 18.8,
-     "z": null,
-     "level": "normal"
-    },
-    {
-     "key": "corr60",
-     "label": "截面相关",
-     "unit": "",
-     "hint": "池内60日收益两两相关均值 · 250日分位",
-     "value": 0.68,
-     "pct": 99.2,
-     "z": null,
-     "level": "warn"
-    },
-    {
-     "key": "ls_vol_ratio",
-     "label": "多空波动比",
-     "unit": "",
-     "hint": "(池-全A)20日年化波动 / 全A · 250日分位",
-     "value": 0.34,
-     "pct": 4.4,
-     "z": null,
-     "level": "normal"
-    },
-    {
-     "key": "qs_share",
-     "label": "小成交额∩高换手",
-     "unit": "%",
-     "hint": "低成交额高分位换手的成交额占比 · 250日分位",
-     "value": 1.37,
-     "pct": 16.4,
-     "z": null,
-     "level": "normal"
-    },
-    {
-     "key": "margin_pool_ratio",
-     "label": "两融池占比",
-     "unit": "%",
-     "hint": "流通市值最小1000只融资余额 / 全市场 · 90日z",
-     "value": 1.96,
-     "pct": null,
-     "z": 1.05,
-     "level": "normal"
-    }
-   ],
-   "dates": [
-    "2026-06-23",
-    "2026-06-24",
-    "2026-06-25",
-    "2026-06-26",
-    "2026-06-29",
-    "2026-06-30",
-    "2026-07-01",
-    "2026-07-02",
-    "2026-07-03",
-    "2026-07-06",
-    "2026-07-07",
-    "2026-07-08",
-    "2026-07-09",
-    "2026-07-10",
-    "2026-07-13",
-    "2026-07-14",
-    "2026-07-15",
-    "2026-07-16",
-    "2026-07-17",
-    "2026-07-20",
-    "2026-07-21",
-    "2026-07-22",
-    "2026-07-23",
-    "2026-07-24",
-    "2026-07-27",
-    "2026-07-28",
-    "2026-07-29",
-    "2026-07-30",
-    "2026-07-31",
-    "2026-08-03",
-    "2026-08-04",
-    "2026-08-05",
-    "2026-08-06",
-    "2026-08-07",
-    "2026-08-10",
-    "2026-08-11",
-    "2026-08-12",
-    "2026-08-13",
-    "2026-08-14",
-    "2026-08-17",
-    "2026-08-18",
-    "2026-08-19",
-    "2026-08-20",
-    "2026-08-21",
-    "2026-08-24",
-    "2026-08-25",
-    "2026-08-26",
-    "2026-08-27",
-    "2026-08-28",
-    "2026-08-31",
-    "2026-09-01",
-    "2026-09-02",
-    "2026-09-03",
-    "2026-09-04",
-    "2026-09-07",
-    "2026-09-08",
-    "2026-09-09",
-    "2026-09-10",
-    "2026-09-11",
-    "2026-09-14",
-    "2026-09-15",
-    "2026-09-16",
-    "2026-09-17",
-    "2026-09-18",
-    "2026-09-21",
-    "2026-09-22",
-    "2026-09-23",
-    "2026-09-24",
-    "2026-09-28",
-    "2026-09-29",
-    "2026-09-30",
-    "2026-10-08",
-    "2026-10-09",
-    "2026-10-12",
-    "2026-10-13",
-    "2026-10-14",
-    "2026-10-15",
-    "2026-10-16",
-    "2026-10-19",
-    "2026-10-20",
-    "2026-10-21",
-    "2026-10-22",
-    "2026-10-23",
-    "2026-10-26",
-    "2026-10-27",
-    "2026-10-28",
-    "2026-10-29",
-    "2026-10-30",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04",
-    "2026-11-05",
-    "2026-11-06",
-    "2026-11-09",
-    "2026-11-10",
-    "2026-11-11",
-    "2026-11-12",
-    "2026-11-13",
-    "2026-11-16",
-    "2026-11-17",
-    "2026-11-18",
-    "2026-11-19",
-    "2026-11-20",
-    "2026-11-23",
-    "2026-11-24",
-    "2026-11-25",
-    "2026-11-26",
-    "2026-11-27",
-    "2026-11-30",
-    "2026-12-01",
-    "2026-12-02",
-    "2026-12-03",
-    "2026-12-04",
-    "2026-12-07",
-    "2026-12-08",
-    "2026-12-09",
-    "2026-12-10",
-    "2026-12-11",
-    "2026-12-14",
-    "2026-12-15"
-   ],
-   "series": {
-    "breadth10": [
-     9.0,
-     4.75,
-     3.0,
-     2.25,
-     2.5,
-     3.25,
-     6.75,
-     10.0,
-     18.5,
-     18.5,
-     5.5,
-     4.25,
-     4.25,
-     11.25,
-     5.0,
-     14.5,
-     32.25,
-     44.5,
-     14.25,
-     2.0,
-     1.25,
-     1.75,
-     5.25,
-     1.75,
-     7.5,
-     15.75,
-     45.25,
-     40.75,
-     68.5,
-     89.75,
-     93.75,
-     98.0,
-     98.75,
-     98.5,
-     99.75,
-     99.5,
-     99.75,
-     99.25,
-     98.75,
-     98.75,
-     98.25,
-     87.25,
-     92.5,
-     90.5,
-     79.0,
-     93.0,
-     89.25,
-     83.25,
-     87.0,
-     91.5,
-     94.25,
-     90.0,
-     69.25,
-     68.0,
-     74.5,
-     82.75,
-     72.25,
-     47.25,
-     14.75,
-     17.5,
-     3.0,
-     8.0,
-     11.0,
-     14.25,
-     51.0,
-     62.75,
-     51.25,
-     50.25,
-     40.0,
-     62.5,
-     58.25,
-     53.75,
-     57.25,
-     30.5,
-     56.75,
-     15.0,
-     6.25,
-     9.5,
-     5.0,
-     8.25,
-     8.5,
-     3.25,
-     4.5,
-     5.5,
-     2.25,
-     3.25,
-     1.5,
-     1.0,
-     2.25,
-     2.0,
-     2.25,
-     6.25,
-     3.75,
-     2.75,
-     14.25,
-     47.75,
-     41.0,
-     17.75,
-     7.5,
-     4.25,
-     2.5,
-     1.25,
-     0.75,
-     0.75,
-     1.0,
-     1.25,
-     0.5,
-     0.75,
-     4.75,
-     6.0,
-     14.0,
-     56.0,
-     5.5,
-     3.25,
-     27.75,
-     12.5,
-     57.25,
-     87.25,
-     89.0,
-     84.0
-    ],
-    "pb_spread": [
-     0.5993,
-     0.5529,
-     0.5477,
-     0.5475,
-     0.5476,
-     0.5188,
-     0.5328,
-     0.5548,
-     0.5696,
-     0.5945,
-     0.576,
-     0.5935,
-     0.5615,
-     0.5932,
-     0.6247,
-     0.6367,
-     0.6465,
-     0.6721,
-     0.7194,
-     0.7239,
-     0.6786,
-     0.668,
-     0.7061,
-     0.6965,
-     0.6898,
-     0.7393,
-     0.7511,
-     0.7889,
-     0.7627,
-     0.8226,
-     0.7705,
-     0.7338,
-     0.719,
-     0.6888,
-     0.7169,
-     0.7152,
-     0.7123,
-     0.7085,
-     0.6927,
-     0.6743,
-     0.6792,
-     0.7197,
-     0.7339,
-     0.7192,
-     0.7327,
-     0.7549,
-     0.7563,
-     0.7376,
-     0.751,
-     0.7464,
-     0.7642,
-     0.7705,
-     0.7384,
-     0.7574,
-     0.7479,
-     0.7703,
-     0.7638,
-     0.7616,
-     0.7412,
-     0.7502,
-     0.7325,
-     0.7266,
-     0.7353,
-     0.7346,
-     0.7426,
-     0.7404,
-     0.7462,
-     0.7446,
-     0.7785,
-     0.7905,
-     0.8018,
-     0.8365,
-     0.8386,
-     0.8455,
-     0.848,
-     0.8379,
-     0.8455,
-     0.8529,
-     0.8391,
-     0.8328,
-     0.8275,
-     0.8371,
-     0.8113,
-     0.8396,
-     0.839,
-     0.8144,
-     0.8411,
-     0.8583,
-     0.8495,
-     0.8429,
-     0.8158,
-     0.8149,
-     0.8201,
-     0.8207,
-     0.81,
-     0.81,
-     0.8182,
-     0.8392,
-     0.8618,
-     0.8431,
-     0.8342,
-     0.8033,
-     0.8021,
-     0.7842,
-     0.7895,
-     0.7855,
-     0.7754,
-     0.7877,
-     0.7624,
-     0.7741,
-     0.7709,
-     0.7994,
-     0.7864,
-     0.7496,
-     0.7668,
-     0.757,
-     0.7617,
-     0.7801,
-     0.806,
-     0.7864
-    ],
-    "corr60": [
-     0.54,
-     0.54,
-     0.55,
-     0.54,
-     0.54,
-     0.54,
-     0.55,
-     0.54,
-     0.53,
-     0.51,
-     0.51,
-     0.5,
-     0.5,
-     0.51,
-     0.52,
-     0.52,
-     0.51,
-     0.51,
-     0.51,
-     0.52,
-     0.51,
-     0.52,
-     0.55,
-     0.55,
-     0.57,
-     0.57,
-     0.57,
-     0.56,
-     0.56,
-     0.58,
-     0.58,
-     0.59,
-     0.6,
-     0.6,
-     0.62,
-     0.62,
-     0.61,
-     0.61,
-     0.6,
-     0.6,
-     0.6,
-     0.6,
-     0.6,
-     0.6,
-     0.59,
-     0.59,
-     0.59,
-     0.59,
-     0.59,
-     0.58,
-     0.58,
-     0.58,
-     0.58,
-     0.58,
-     0.57,
-     0.57,
-     0.57,
-     0.58,
-     0.59,
-     0.59,
-     0.6,
-     0.59,
-     0.59,
-     0.58,
-     0.59,
-     0.59,
-     0.58,
-     0.58,
-     0.58,
-     0.58,
-     0.57,
-     0.57,
-     0.57,
-     0.56,
-     0.55,
-     0.55,
-     0.56,
-     0.56,
-     0.53,
-     0.52,
-     0.52,
-     0.52,
-     0.5,
-     0.49,
-     0.49,
-     0.5,
-     0.5,
-     0.51,
-     0.51,
-     0.5,
-     0.49,
-     0.51,
-     0.51,
-     0.51,
-     0.51,
-     0.52,
-     0.52,
-     0.52,
-     0.52,
-     0.52,
-     0.53,
-     0.53,
-     0.56,
-     0.58,
-     0.58,
-     0.57,
-     0.58,
-     0.63,
-     0.64,
-     0.64,
-     0.64,
-     0.64,
-     0.65,
-     0.66,
-     0.68,
-     0.68,
-     0.68,
-     0.69,
-     0.68,
-     0.68
-    ],
-    "ls_vol_ratio": [
-     0.98,
-     1.05,
-     1.08,
-     1.02,
-     1.06,
-     0.91,
-     0.89,
-     0.89,
-     0.92,
-     0.85,
-     0.86,
-     0.87,
-     0.86,
-     0.93,
-     0.79,
-     0.73,
-     0.77,
-     0.76,
-     0.62,
-     0.63,
-     0.63,
-     0.59,
-     0.59,
-     0.59,
-     0.55,
-     0.55,
-     0.55,
-     0.55,
-     0.51,
-     0.55,
-     0.55,
-     0.58,
-     0.58,
-     0.58,
-     0.67,
-     0.67,
-     0.66,
-     0.63,
-     0.78,
-     0.82,
-     0.68,
-     0.55,
-     0.5,
-     0.55,
-     0.58,
-     0.57,
-     0.57,
-     0.63,
-     0.7,
-     0.62,
-     0.63,
-     0.55,
-     0.61,
-     0.6,
-     0.52,
-     0.54,
-     0.54,
-     0.55,
-     0.54,
-     0.57,
-     0.67,
-     0.86,
-     0.9,
-     0.87,
-     0.9,
-     0.88,
-     0.86,
-     0.86,
-     0.8,
-     0.77,
-     0.76,
-     0.78,
-     0.72,
-     0.67,
-     0.73,
-     0.7,
-     0.64,
-     0.65,
-     0.71,
-     0.72,
-     0.64,
-     0.6,
-     0.57,
-     0.6,
-     0.58,
-     0.55,
-     0.53,
-     0.47,
-     0.42,
-     0.41,
-     0.41,
-     0.4,
-     0.39,
-     0.4,
-     0.39,
-     0.42,
-     0.45,
-     0.42,
-     0.37,
-     0.37,
-     0.38,
-     0.41,
-     0.4,
-     0.38,
-     0.37,
-     0.36,
-     0.38,
-     0.3,
-     0.3,
-     0.31,
-     0.29,
-     0.33,
-     0.32,
-     0.32,
-     0.33,
-     0.31,
-     0.31,
-     0.35,
-     0.35,
-     0.34
-    ],
-    "qs_share": [
-     2.09,
-     2.29,
-     3.21,
-     2.49,
-     2.4,
-     2.36,
-     3.06,
-     2.36,
-     2.48,
-     2.47,
-     2.91,
-     2.64,
-     1.09,
-     1.54,
-     1.59,
-     2.32,
-     1.35,
-     1.52,
-     2.08,
-     2.86,
-     2.83,
-     3.2,
-     2.62,
-     2.36,
-     3.44,
-     2.02,
-     2.25,
-     2.51,
-     1.54,
-     2.74,
-     2.54,
-     1.28,
-     1.15,
-     1.25,
-     1.35,
-     1.88,
-     1.38,
-     1.23,
-     1.16,
-     1.47,
-     1.42,
-     0.9,
-     1.56,
-     1.24,
-     1.52,
-     1.38,
-     1.28,
-     1.55,
-     0.59,
-     1.42,
-     1.09,
-     2.48,
-     1.32,
-     1.76,
-     1.37,
-     0.92,
-     1.16,
-     1.33,
-     2.58,
-     2.1,
-     2.61,
-     1.76,
-     2.62,
-     2.25,
-     0.8,
-     1.45,
-     0.91,
-     0.51,
-     1.98,
-     1.79,
-     0.68,
-     1.4,
-     1.93,
-     1.39,
-     1.74,
-     1.49,
-     3.01,
-     1.77,
-     2.53,
-     1.91,
-     1.34,
-     1.12,
-     2.24,
-     1.15,
-     1.37,
-     2.28,
-     1.86,
-     2.26,
-     3.18,
-     2.19,
-     1.99,
-     2.35,
-     1.74,
-     2.14,
-     1.18,
-     1.21,
-     0.79,
-     1.53,
-     2.1,
-     1.64,
-     3.16,
-     3.06,
-     3.34,
-     3.67,
-     3.16,
-     2.43,
-     2.64,
-     2.32,
-     2.43,
-     2.58,
-     1.39,
-     1.93,
-     2.09,
-     2.4,
-     1.74,
-     1.4,
-     1.14,
-     2.0,
-     1.52,
-     1.37
-    ],
-    "margin_pool_ratio": [
-     1.58,
-     1.57,
-     1.54,
-     1.53,
-     1.5,
-     1.5,
-     1.48,
-     1.5,
-     1.5,
-     1.51,
-     1.49,
-     1.52,
-     1.5,
-     1.51,
-     1.54,
-     1.58,
-     1.58,
-     1.6,
-     1.66,
-     1.72,
-     1.71,
-     1.69,
-     1.7,
-     1.67,
-     1.7,
-     1.71,
-     1.75,
-     1.76,
-     1.78,
-     1.76,
-     1.77,
-     1.75,
-     1.72,
-     1.69,
-     1.72,
-     1.71,
-     1.71,
-     1.72,
-     1.73,
-     1.73,
-     1.68,
-     1.7,
-     1.7,
-     1.68,
-     1.68,
-     1.7,
-     1.74,
-     1.71,
-     1.71,
-     1.75,
-     1.71,
-     1.75,
-     1.73,
-     1.76,
-     1.78,
-     1.78,
-     1.8,
-     1.73,
-     1.77,
-     1.75,
-     1.7,
-     1.71,
-     1.7,
-     1.7,
-     1.71,
-     1.69,
-     1.73,
-     1.69,
-     1.71,
-     1.7,
-     1.71,
-     1.69,
-     1.73,
-     1.81,
-     1.81,
-     1.81,
-     1.84,
-     1.88,
-     1.86,
-     1.84,
-     1.82,
-     1.85,
-     1.85,
-     1.84,
-     1.84,
-     1.84,
-     1.82,
-     1.85,
-     1.88,
-     1.87,
-     1.88,
-     1.88,
-     1.94,
-     1.92,
-     1.92,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     null,
-     1.94,
-     1.97,
-     null,
-     null,
-     null,
-     null,
-     0.69,
-     null,
-     0.69,
-     1.95,
-     1.96
-    ]
-   },
-   "pct": {
-    "breadth10": [
-     16.0,
-     10.0,
-     7.6,
-     5.2,
-     6.0,
-     8.8,
-     15.2,
-     19.6,
-     28.4,
-     28.8,
-     13.2,
-     10.4,
-     10.8,
-     23.2,
-     13.2,
-     26.4,
-     44.8,
-     52.8,
-     26.4,
-     4.8,
-     2.0,
-     3.6,
-     15.2,
-     4.0,
-     20.0,
-     31.6,
-     57.2,
-     54.0,
-     71.2,
-     97.6,
-     99.6,
-     100.0,
-     100.0,
-     99.6,
-     100.0,
-     99.6,
-     100.0,
-     98.8,
-     98.4,
-     98.4,
-     96.8,
-     89.6,
-     95.2,
-     93.6,
-     77.2,
-     95.2,
-     92.0,
-     81.2,
-     87.6,
-     93.6,
-     95.6,
-     92.0,
-     69.6,
-     68.8,
-     72.8,
-     79.6,
-     70.8,
-     57.6,
-     29.6,
-     32.8,
-     10.4,
-     21.2,
-     24.8,
-     29.2,
-     59.6,
-     64.8,
-     59.2,
-     58.0,
-     50.8,
-     63.6,
-     62.0,
-     59.6,
-     60.8,
-     43.6,
-     60.4,
-     30.4,
-     18.0,
-     24.0,
-     15.6,
-     22.4,
-     23.2,
-     11.2,
-     14.4,
-     18.4,
-     7.2,
-     12.0,
-     3.2,
-     1.2,
-     8.4,
-     7.2,
-     9.2,
-     22.8,
-     14.8,
-     11.6,
-     36.0,
-     58.0,
-     54.0,
-     40.0,
-     26.0,
-     17.2,
-     10.4,
-     2.8,
-     0.4,
-     0.8,
-     2.4,
-     4.4,
-     0.4,
-     1.6,
-     22.8,
-     27.2,
-     40.0,
-     68.0,
-     26.4,
-     18.0,
-     50.4,
-     38.8,
-     69.2,
-     90.4,
-     91.2,
-     85.6
-    ],
-    "pb_spread": [
-     0.8,
-     0.2,
-     0.2,
-     0.2,
-     0.4,
-     0.2,
-     0.4,
-     1.4,
-     1.8,
-     2.4,
-     2.2,
-     2.6,
-     1.6,
-     2.7,
-     3.7,
-     3.9,
-     4.1,
-     5.4,
-     7.9,
-     8.3,
-     5.8,
-     4.8,
-     7.9,
-     7.5,
-     7.5,
-     9.9,
-     10.5,
-     12.6,
-     10.8,
-     22.6,
-     11.4,
-     9.5,
-     8.7,
-     7.2,
-     8.8,
-     8.8,
-     8.6,
-     8.4,
-     7.6,
-     5.6,
-     6.1,
-     10.4,
-     11.3,
-     10.2,
-     11.3,
-     12.9,
-     13.1,
-     12.1,
-     12.8,
-     12.8,
-     14.1,
-     14.8,
-     12.2,
-     13.8,
-     13.0,
-     15.0,
-     14.4,
-     14.2,
-     12.8,
-     13.3,
-     10.9,
-     10.9,
-     12.0,
-     11.9,
-     13.5,
-     13.1,
-     13.8,
-     13.8,
-     18.2,
-     18.9,
-     21.1,
-     34.3,
-     35.8,
-     38.9,
-     40.2,
-     35.3,
-     39.2,
-     42.6,
-     35.9,
-     32.1,
-     29.4,
-     34.5,
-     23.1,
-     37.0,
-     36.1,
-     24.7,
-     37.8,
-     47.5,
-     42.0,
-     38.7,
-     25.7,
-     25.1,
-     27.1,
-     27.4,
-     22.3,
-     22.4,
-     26.8,
-     37.1,
-     50.0,
-     39.9,
-     32.9,
-     20.4,
-     20.3,
-     17.5,
-     17.9,
-     17.6,
-     16.9,
-     17.9,
-     14.9,
-     16.5,
-     16.3,
-     20.4,
-     18.2,
-     13.4,
-     15.5,
-     14.4,
-     15.0,
-     18.2,
-     23.5,
-     18.8
-    ],
-    "corr60": [
-     78.8,
-     78.8,
-     79.2,
-     78.8,
-     77.2,
-     76.8,
-     79.2,
-     78.4,
-     73.6,
-     70.8,
-     70.4,
-     70.0,
-     69.6,
-     72.4,
-     72.4,
-     72.4,
-     71.2,
-     70.4,
-     70.8,
-     72.4,
-     69.6,
-     72.0,
-     78.8,
-     78.8,
-     79.6,
-     79.6,
-     78.8,
-     78.4,
-     78.4,
-     80.4,
-     80.8,
-     82.4,
-     84.8,
-     86.4,
-     90.0,
-     88.4,
-     88.0,
-     87.6,
-     84.4,
-     81.2,
-     82.4,
-     80.8,
-     79.2,
-     78.8,
-     77.6,
-     77.2,
-     75.6,
-     76.4,
-     76.8,
-     74.0,
-     72.4,
-     71.6,
-     72.4,
-     71.2,
-     68.4,
-     68.8,
-     68.0,
-     70.8,
-     74.8,
-     74.0,
-     79.2,
-     77.6,
-     72.8,
-     69.6,
-     76.0,
-     74.8,
-     68.4,
-     69.6,
-     69.6,
-     66.8,
-     62.0,
-     62.0,
-     61.2,
-     60.8,
-     58.4,
-     59.2,
-     59.2,
-     58.8,
-     51.6,
-     48.4,
-     48.4,
-     50.0,
-     43.6,
-     42.8,
-     42.8,
-     42.8,
-     43.2,
-     44.8,
-     44.4,
-     42.0,
-     40.8,
-     43.6,
-     42.8,
-     43.2,
-     44.8,
-     48.8,
-     46.8,
-     46.8,
-     50.0,
-     49.2,
-     52.0,
-     52.0,
-     60.8,
-     67.2,
-     67.2,
-     63.6,
-     67.6,
-     95.2,
-     98.4,
-     97.6,
-     99.6,
-     100.0,
-     100.0,
-     100.0,
-     100.0,
-     99.6,
-     100.0,
-     100.0,
-     99.2,
-     99.2
-    ],
-    "ls_vol_ratio": [
-     98.8,
-     100.0,
-     100.0,
-     99.2,
-     99.6,
-     95.6,
-     94.8,
-     94.8,
-     95.6,
-     89.6,
-     89.6,
-     92.0,
-     90.4,
-     96.8,
-     74.4,
-     56.4,
-     70.4,
-     67.6,
-     27.6,
-     29.2,
-     28.4,
-     20.4,
-     21.6,
-     20.8,
-     14.8,
-     15.2,
-     14.8,
-     14.8,
-     9.2,
-     16.4,
-     17.2,
-     22.4,
-     22.0,
-     23.2,
-     43.2,
-     43.2,
-     40.0,
-     33.6,
-     73.6,
-     80.4,
-     45.6,
-     15.6,
-     8.4,
-     17.6,
-     22.8,
-     21.2,
-     21.2,
-     34.4,
-     51.2,
-     32.8,
-     36.8,
-     19.6,
-     30.4,
-     29.6,
-     12.0,
-     14.4,
-     14.4,
-     20.8,
-     16.0,
-     25.6,
-     48.0,
-     89.2,
-     94.0,
-     91.6,
-     93.6,
-     91.2,
-     89.2,
-     86.4,
-     77.2,
-     70.8,
-     69.2,
-     72.0,
-     59.6,
-     50.4,
-     61.6,
-     56.4,
-     43.2,
-     46.4,
-     57.6,
-     60.4,
-     43.2,
-     32.4,
-     24.8,
-     32.8,
-     28.8,
-     17.6,
-     14.0,
-     6.0,
-     0.4,
-     0.4,
-     0.4,
-     0.4,
-     0.4,
-     1.2,
-     0.4,
-     3.2,
-     4.4,
-     3.2,
-     0.4,
-     0.8,
-     1.2,
-     3.6,
-     2.8,
-     1.2,
-     1.2,
-     0.4,
-     2.0,
-     0.4,
-     0.4,
-     1.2,
-     0.4,
-     2.0,
-     2.0,
-     2.0,
-     3.2,
-     1.6,
-     2.4,
-     4.4,
-     4.4,
-     4.4
-    ],
-    "qs_share": [
-     56.0,
-     64.4,
-     94.0,
-     72.8,
-     68.8,
-     66.0,
-     90.0,
-     65.6,
-     71.6,
-     70.8,
-     86.8,
-     79.6,
-     2.8,
-     24.4,
-     26.4,
-     62.4,
-     15.6,
-     22.4,
-     51.6,
-     85.2,
-     84.0,
-     93.2,
-     77.6,
-     63.6,
-     96.4,
-     46.4,
-     56.8,
-     70.8,
-     22.0,
-     80.4,
-     72.4,
-     7.6,
-     3.2,
-     7.6,
-     13.6,
-     37.2,
-     14.4,
-     6.4,
-     4.0,
-     18.8,
-     17.2,
-     0.4,
-     22.8,
-     7.2,
-     20.8,
-     15.2,
-     9.6,
-     23.6,
-     0.4,
-     18.4,
-     2.8,
-     68.8,
-     13.2,
-     33.6,
-     15.6,
-     1.2,
-     5.2,
-     15.2,
-     76.8,
-     52.4,
-     78.4,
-     35.2,
-     79.2,
-     58.4,
-     0.8,
-     21.2,
-     1.6,
-     0.4,
-     46.4,
-     36.8,
-     1.2,
-     18.8,
-     44.8,
-     18.0,
-     34.4,
-     23.6,
-     92.0,
-     37.2,
-     76.4,
-     46.0,
-     16.0,
-     5.6,
-     60.8,
-     6.0,
-     18.4,
-     63.6,
-     44.0,
-     62.8,
-     95.6,
-     60.8,
-     51.2,
-     67.6,
-     35.6,
-     59.2,
-     8.0,
-     10.0,
-     1.6,
-     28.8,
-     56.8,
-     32.8,
-     94.8,
-     92.0,
-     98.4,
-     99.6,
-     93.6,
-     70.0,
-     80.8,
-     64.0,
-     69.6,
-     77.2,
-     18.8,
-     46.0,
-     54.0,
-     68.0,
-     35.2,
-     19.6,
-     5.6,
-     49.2,
-     25.6,
-     16.4
-    ]
-   }
-  }
- },
- "trends": {
-  "dates_micro": [
-   "2025-11-10",
-   "2025-11-11",
-   "2025-11-12",
-   "2025-11-13",
-   "2025-11-14",
-   "2025-11-17",
-   "2025-11-18",
-   "2025-11-19",
-   "2025-11-20",
-   "2025-11-21",
-   "2025-11-24",
-   "2025-11-25",
-   "2025-11-26",
-   "2025-11-27",
-   "2025-11-28",
-   "2025-12-01",
-   "2025-12-02",
-   "2025-12-03",
-   "2025-12-04",
-   "2025-12-05",
-   "2025-12-08",
-   "2025-12-09",
-   "2025-12-10",
-   "2025-12-11",
-   "2025-12-12",
-   "2025-12-15",
-   "2025-12-16",
-   "2025-12-17",
-   "2025-12-18",
-   "2025-12-19",
-   "2025-12-22",
-   "2025-12-23",
-   "2025-12-24",
-   "2025-12-25",
-   "2025-12-26",
-   "2025-12-29",
-   "2025-12-30",
-   "2025-12-31",
-   "2026-01-05",
-   "2026-01-06",
-   "2026-01-07",
-   "2026-01-08",
-   "2026-01-09",
-   "2026-01-12",
-   "2026-01-13",
-   "2026-01-14",
-   "2026-01-15",
-   "2026-01-16",
-   "2026-01-19",
-   "2026-01-20",
-   "2026-01-21",
-   "2026-01-22",
-   "2026-01-23",
-   "2026-01-26",
-   "2026-01-27",
-   "2026-01-28",
-   "2026-01-29",
-   "2026-01-30",
-   "2026-02-02",
-   "2026-02-03",
-   "2026-02-04",
-   "2026-02-05",
-   "2026-02-06",
-   "2026-02-09",
-   "2026-02-10",
-   "2026-02-11",
-   "2026-02-12",
-   "2026-02-13",
-   "2026-02-24",
-   "2026-02-25",
-   "2026-02-26",
-   "2026-02-27",
-   "2026-03-02",
-   "2026-03-03",
-   "2026-03-04",
-   "2026-03-05",
-   "2026-03-06",
-   "2026-03-09",
-   "2026-03-10",
-   "2026-03-11",
-   "2026-03-12",
-   "2026-03-13",
-   "2026-03-16",
-   "2026-03-17",
-   "2026-03-18",
-   "2026-03-19",
-   "2026-03-20",
-   "2026-03-23",
-   "2026-03-24",
-   "2026-03-25",
-   "2026-03-26",
-   "2026-03-27",
-   "2026-03-30",
-   "2026-03-31",
-   "2026-04-01",
-   "2026-04-02",
-   "2026-04-03",
-   "2026-04-07",
-   "2026-04-08",
-   "2026-04-09",
-   "2026-04-10",
-   "2026-04-13",
-   "2026-04-14",
-   "2026-04-15",
-   "2026-04-16",
-   "2026-04-17",
-   "2026-04-20",
-   "2026-04-21",
-   "2026-04-22",
-   "2026-04-23",
-   "2026-04-24",
-   "2026-04-27",
-   "2026-04-28",
-   "2026-04-29",
-   "2026-04-30",
-   "2026-05-06",
-   "2026-05-07",
-   "2026-05-08",
-   "2026-05-11",
-   "2026-05-12",
-   "2026-05-13",
-   "2026-05-14",
-   "2026-05-15",
-   "2026-05-18",
-   "2026-05-19",
-   "2026-05-20",
-   "2026-05-21",
-   "2026-05-22",
-   "2026-05-25",
-   "2026-05-26",
-   "2026-05-27",
-   "2026-05-28",
-   "2026-05-29",
-   "2026-06-01",
-   "2026-06-02",
-   "2026-06-03",
-   "2026-06-04",
-   "2026-06-05",
-   "2026-06-08",
-   "2026-06-09",
-   "2026-06-10",
-   "2026-06-11",
-   "2026-06-12",
-   "2026-06-15",
-   "2026-06-16",
-   "2026-06-17",
-   "2026-06-18",
-   "2026-06-22",
-   "2026-06-23",
-   "2026-06-24",
-   "2026-06-25",
-   "2026-06-26",
-   "2026-06-29",
-   "2026-06-30",
-   "2026-07-01",
-   "2026-07-02",
-   "2026-07-03",
-   "2026-07-06",
-   "2026-07-07",
-   "2026-07-08",
-   "2026-07-09",
-   "2026-07-10",
-   "2026-07-13",
-   "2026-07-14",
-   "2026-07-15",
-   "2026-07-16",
-   "2026-07-17",
-   "2026-07-20",
-   "2026-07-21",
-   "2026-07-22",
-   "2026-07-23",
-   "2026-07-24",
-   "2026-07-27",
-   "2026-07-28",
-   "2026-07-29",
-   "2026-07-30",
-   "2026-07-31",
-   "2026-08-03",
-   "2026-08-04",
-   "2026-08-05",
-   "2026-08-06",
-   "2026-08-07",
-   "2026-08-10",
-   "2026-08-11",
-   "2026-08-12",
-   "2026-08-13",
-   "2026-08-14",
-   "2026-08-17",
-   "2026-08-18",
-   "2026-08-19",
-   "2026-08-20",
-   "2026-08-21",
-   "2026-08-24",
-   "2026-08-25",
-   "2026-08-26",
-   "2026-08-27",
-   "2026-08-28",
-   "2026-08-31",
-   "2026-09-01",
-   "2026-09-02",
-   "2026-09-03",
-   "2026-09-04",
-   "2026-09-07",
-   "2026-09-08",
-   "2026-09-09",
-   "2026-09-10",
-   "2026-09-11",
-   "2026-09-14",
-   "2026-09-15",
-   "2026-09-16",
-   "2026-09-17",
-   "2026-09-18",
-   "2026-09-21",
-   "2026-09-22",
-   "2026-09-23",
-   "2026-09-24",
-   "2026-09-28",
-   "2026-09-29",
-   "2026-09-30",
-   "2026-10-08",
-   "2026-10-09",
-   "2026-10-12",
-   "2026-10-13",
-   "2026-10-14",
-   "2026-10-15",
-   "2026-10-16",
-   "2026-10-19",
-   "2026-10-20",
-   "2026-10-21",
-   "2026-10-22",
-   "2026-10-23",
-   "2026-10-26",
-   "2026-10-27",
-   "2026-10-28",
-   "2026-10-29",
-   "2026-10-30",
-   "2026-11-02",
-   "2026-11-03",
-   "2026-11-04",
-   "2026-11-05",
-   "2026-11-06",
-   "2026-11-09",
-   "2026-11-10",
-   "2026-11-11",
-   "2026-11-12",
-   "2026-11-13",
-   "2026-11-16",
-   "2026-11-17",
-   "2026-11-18",
-   "2026-11-19",
-   "2026-11-20",
-   "2026-11-23",
-   "2026-11-24",
-   "2026-11-25",
-   "2026-11-26",
-   "2026-11-27",
-   "2026-11-30",
-   "2026-12-01",
-   "2026-12-02",
-   "2026-12-03",
-   "2026-12-04",
-   "2026-12-07",
-   "2026-12-08",
-   "2026-12-09",
-   "2026-12-10",
-   "2026-12-11",
-   "2026-12-14",
-   "2026-12-15"
-  ],
-  "nav_micro": [
-   100.0,
-   100.75,
-   100.88,
-   102.58,
-   103.66,
-   103.01,
-   101.28,
-   98.62,
-   97.11,
-   92.02,
-   92.64,
-   94.25,
-   95.41,
-   95.47,
-   98.05,
-   96.54,
-   97.16,
-   95.66,
-   93.86,
-   95.06,
-   95.03,
-   94.78,
-   93.28,
-   90.5,
-   88.65,
-   89.02,
-   87.15,
-   87.48,
-   88.53,
-   91.18,
-   91.49,
-   91.08,
-   92.1,
-   93.67,
-   93.48,
-   93.13,
-   92.57,
-   92.66,
-   93.68,
-   94.41,
-   93.22,
-   94.27,
-   94.62,
-   96.03,
-   95.58,
-   95.78,
-   95.35,
-   95.15,
-   96.64,
-   96.41,
-   97.69,
-   99.31,
-   100.06,
-   98.95,
-   98.73,
-   96.36,
-   95.26,
-   96.74,
-   95.95,
-   97.71,
-   98.64,
-   98.53,
-   99.26,
-   101.04,
-   101.32,
-   101.53,
-   100.81,
-   100.84,
-   102.43,
-   103.62,
-   103.84,
-   104.42,
-   100.54,
-   96.04,
-   95.83,
-   96.78,
-   100.22,
-   99.52,
-   102.11,
-   102.12,
-   100.01,
-   99.99,
-   99.63,
-   97.31,
-   98.91,
-   96.06,
-   91.55,
-   85.14,
-   89.82,
-   92.08,
-   90.71,
-   92.12,
-   93.46,
-   91.62,
-   92.09,
-   89.64,
-   85.7,
-   90.36,
-   93.71,
-   91.73,
-   92.12,
-   91.85,
-   92.12,
-   91.42,
-   93.6,
-   93.98,
-   95.18,
-   96.01,
-   95.83,
-   94.41,
-   95.46,
-   97.04,
-   98.64,
-   101.19,
-   102.63,
-   103.33,
-   106.28,
-   106.72,
-   105.53,
-   103.94,
-   103.61,
-   103.41,
-   103.69,
-   104.28,
-   105.29,
-   105.31,
-   101.63,
-   103.45,
-   99.55,
-   96.72,
-   94.23,
-   94.59,
-   91.75,
-   93.72,
-   91.5,
-   90.06,
-   89.09,
-   89.75,
-   87.91,
-   87.55,
-   86.57,
-   85.8,
-   86.9,
-   86.92,
-   88.21,
-   86.67,
-   87.41,
-   88.81,
-   89.79,
-   87.53,
-   86.08,
-   84.31,
-   81.74,
-   82.14,
-   84.52,
-   83.48,
-   85.98,
-   83.13,
-   81.02,
-   80.05,
-   79.84,
-   81.22,
-   77.4,
-   78.79,
-   79.89,
-   79.96,
-   76.07,
-   72.33,
-   72.27,
-   71.71,
-   74.14,
-   72.87,
-   75.55,
-   75.42,
-   76.39,
-   75.37,
-   78.38,
-   82.05,
-   83.54,
-   84.7,
-   86.68,
-   86.96,
-   88.66,
-   89.67,
-   89.45,
-   87.25,
-   88.17,
-   90.56,
-   89.35,
-   85.37,
-   88.81,
-   88.57,
-   89.08,
-   94.16,
-   95.15,
-   94.19,
-   94.87,
-   95.64,
-   95.85,
-   95.53,
-   93.99,
-   93.9,
-   96.8,
-   96.1,
-   94.21,
-   92.93,
-   90.44,
-   92.07,
-   89.29,
-   91.65,
-   93.11,
-   93.48,
-   95.7,
-   96.7,
-   97.43,
-   96.16,
-   93.13,
-   94.26,
-   93.07,
-   92.41,
-   91.7,
-   89.81,
-   90.36,
-   87.09,
-   83.98,
-   84.49,
-   83.24,
-   84.02,
-   82.88,
-   80.15,
-   81.27,
-   81.72,
-   78.72,
-   80.13,
-   79.34,
-   76.47,
-   78.3,
-   76.79,
-   78.57,
-   81.26,
-   79.11,
-   78.25,
-   80.22,
-   82.56,
-   81.57,
-   80.22,
-   78.28,
-   76.44,
-   75.25,
-   72.77,
-   68.0,
-   69.99,
-   69.9,
-   67.63,
-   66.58,
-   72.41,
-   74.68,
-   74.47,
-   75.84,
-   77.37,
-   73.0,
-   71.13,
-   73.86,
-   72.22,
-   73.68,
-   74.79,
-   74.92,
-   74.65
-  ],
-  "dates_div": [
-   "2025-11-10",
-   "2025-11-11",
-   "2025-11-12",
-   "2025-11-13",
-   "2025-11-14",
-   "2025-11-17",
-   "2025-11-18",
-   "2025-11-19",
-   "2025-11-20",
-   "2025-11-21",
-   "2025-11-24",
-   "2025-11-25",
-   "2025-11-26",
-   "2025-11-27",
-   "2025-11-28",
-   "2025-12-01",
-   "2025-12-02",
-   "2025-12-03",
-   "2025-12-04",
-   "2025-12-05",
-   "2025-12-08",
-   "2025-12-09",
-   "2025-12-10",
-   "2025-12-11",
-   "2025-12-12",
-   "2025-12-15",
-   "2025-12-16",
-   "2025-12-17",
-   "2025-12-18",
-   "2025-12-19",
-   "2025-12-22",
-   "2025-12-23",
-   "2025-12-24",
-   "2025-12-25",
-   "2025-12-26",
-   "2025-12-29",
-   "2025-12-30",
-   "2025-12-31",
-   "2026-01-05",
-   "2026-01-06",
-   "2026-01-07",
-   "2026-01-08",
-   "2026-01-09",
-   "2026-01-12",
-   "2026-01-13",
-   "2026-01-14",
-   "2026-01-15",
-   "2026-01-16",
-   "2026-01-19",
-   "2026-01-20",
-   "2026-01-21",
-   "2026-01-22",
-   "2026-01-23",
-   "2026-01-26",
-   "2026-01-27",
-   "2026-01-28",
-   "2026-01-29",
-   "2026-01-30",
-   "2026-02-02",
-   "2026-02-03",
-   "2026-02-04",
-   "2026-02-05",
-   "2026-02-06",
-   "2026-02-09",
-   "2026-02-10",
-   "2026-02-11",
-   "2026-02-12",
-   "2026-02-13",
-   "2026-02-24",
-   "2026-02-25",
-   "2026-02-26",
-   "2026-02-27",
-   "2026-03-02",
-   "2026-03-03",
-   "2026-03-04",
-   "2026-03-05",
-   "2026-03-06",
-   "2026-03-09",
-   "2026-03-10",
-   "2026-03-11",
-   "2026-03-12",
-   "2026-03-13",
-   "2026-03-16",
-   "2026-03-17",
-   "2026-03-18",
-   "2026-03-19",
-   "2026-03-20",
-   "2026-03-23",
-   "2026-03-24",
-   "2026-03-25",
-   "2026-03-26",
-   "2026-03-27",
-   "2026-03-30",
-   "2026-03-31",
-   "2026-04-01",
-   "2026-04-02",
-   "2026-04-03",
-   "2026-04-07",
-   "2026-04-08",
-   "2026-04-09",
-   "2026-04-10",
-   "2026-04-13",
-   "2026-04-14",
-   "2026-04-15",
-   "2026-04-16",
-   "2026-04-17",
-   "2026-04-20",
-   "2026-04-21",
-   "2026-04-22",
-   "2026-04-23",
-   "2026-04-24",
-   "2026-04-27",
-   "2026-04-28",
-   "2026-04-29",
-   "2026-04-30",
-   "2026-05-06",
-   "2026-05-07",
-   "2026-05-08",
-   "2026-05-11",
-   "2026-05-12",
-   "2026-05-13",
-   "2026-05-14",
-   "2026-05-15",
-   "2026-05-18",
-   "2026-05-19",
-   "2026-05-20",
-   "2026-05-21",
-   "2026-05-22",
-   "2026-05-25",
-   "2026-05-26",
-   "2026-05-27",
-   "2026-05-28",
-   "2026-05-29",
-   "2026-06-01",
-   "2026-06-02",
-   "2026-06-03",
-   "2026-06-04",
-   "2026-06-05",
-   "2026-06-08",
-   "2026-06-09",
-   "2026-06-10",
-   "2026-06-11",
-   "2026-06-12",
-   "2026-06-15",
-   "2026-06-16",
-   "2026-06-17",
-   "2026-06-18",
-   "2026-06-22",
-   "2026-06-23",
-   "2026-06-24",
-   "2026-06-25",
-   "2026-06-26",
-   "2026-06-29",
-   "2026-06-30",
-   "2026-07-01",
-   "2026-07-02",
-   "2026-07-03",
-   "2026-07-06",
-   "2026-07-07",
-   "2026-07-08",
-   "2026-07-09",
-   "2026-07-10",
-   "2026-07-13",
-   "2026-07-14",
-   "2026-07-15",
-   "2026-07-16",
-   "2026-07-17",
-   "2026-07-20",
-   "2026-07-21",
-   "2026-07-22",
-   "2026-07-23",
-   "2026-07-24",
-   "2026-07-27",
-   "2026-07-28",
-   "2026-07-29",
-   "2026-07-30",
-   "2026-07-31",
-   "2026-08-03",
-   "2026-08-04",
-   "2026-08-05",
-   "2026-08-06",
-   "2026-08-07",
-   "2026-08-10",
-   "2026-08-11",
-   "2026-08-12",
-   "2026-08-13",
-   "2026-08-14",
-   "2026-08-17",
-   "2026-08-18",
-   "2026-08-19",
-   "2026-08-20",
-   "2026-08-21",
-   "2026-08-24",
-   "2026-08-25",
-   "2026-08-26",
-   "2026-08-27",
-   "2026-08-28",
-   "2026-08-31",
-   "2026-09-01",
-   "2026-09-02",
-   "2026-09-03",
-   "2026-09-04",
-   "2026-09-07",
-   "2026-09-08",
-   "2026-09-09",
-   "2026-09-10",
-   "2026-09-11",
-   "2026-09-14",
-   "2026-09-15",
-   "2026-09-16",
-   "2026-09-17",
-   "2026-09-18",
-   "2026-09-21",
-   "2026-09-22",
-   "2026-09-23",
-   "2026-09-24",
-   "2026-09-28",
-   "2026-09-29",
-   "2026-09-30",
-   "2026-10-08",
-   "2026-10-09",
-   "2026-10-12",
-   "2026-10-13",
-   "2026-10-14",
-   "2026-10-15",
-   "2026-10-16",
-   "2026-10-19",
-   "2026-10-20",
-   "2026-10-21",
-   "2026-10-22",
-   "2026-10-23",
-   "2026-10-26",
-   "2026-10-27",
-   "2026-10-28",
-   "2026-10-29",
-   "2026-10-30",
-   "2026-11-02",
-   "2026-11-03",
-   "2026-11-04",
-   "2026-11-05",
-   "2026-11-06",
-   "2026-11-09",
-   "2026-11-10",
-   "2026-11-11",
-   "2026-11-12",
-   "2026-11-13",
-   "2026-11-16",
-   "2026-11-17",
-   "2026-11-18",
-   "2026-11-19",
-   "2026-11-20",
-   "2026-11-23",
-   "2026-11-24",
-   "2026-11-25",
-   "2026-11-26",
-   "2026-11-27",
-   "2026-11-30",
-   "2026-12-01",
-   "2026-12-02",
-   "2026-12-03",
-   "2026-12-04",
-   "2026-12-07",
-   "2026-12-08",
-   "2026-12-09",
-   "2026-12-10",
-   "2026-12-11",
-   "2026-12-14",
-   "2026-12-15"
-  ],
-  "nav_div": [
-   100.0,
-   100.14,
-   100.94,
-   100.87,
-   100.32,
-   99.01,
-   98.81,
-   99.47,
-   99.47,
-   97.86,
-   97.45,
-   98.3,
-   98.3,
-   98.49,
-   98.08,
-   99.5,
-   99.12,
-   99.71,
-   99.08,
-   99.19,
-   98.99,
-   98.12,
-   97.92,
-   97.84,
-   98.03,
-   97.82,
-   97.57,
-   98.03,
-   98.66,
-   99.43,
-   98.73,
-   98.32,
-   98.57,
-   98.82,
-   99.2,
-   98.76,
-   99.26,
-   99.44,
-   100.22,
-   101.38,
-   101.11,
-   99.68,
-   100.3,
-   100.06,
-   100.51,
-   99.53,
-   99.28,
-   97.69,
-   98.46,
-   99.29,
-   97.83,
-   98.27,
-   97.82,
-   98.06,
-   97.03,
-   98.8,
-   100.02,
-   98.21,
-   96.24,
-   96.57,
-   98.33,
-   98.5,
-   98.17,
-   98.09,
-   98.0,
-   98.33,
-   97.31,
-   95.86,
-   96.76,
-   97.19,
-   97.05,
-   97.43,
-   99.54,
-   102.41,
-   100.82,
-   100.61,
-   99.79,
-   99.53,
-   98.65,
-   100.45,
-   102.62,
-   102.46,
-   102.52,
-   102.13,
-   101.01,
-   100.67,
-   100.27,
-   97.47,
-   98.4,
-   97.98,
-   98.69,
-   98.85,
-   100.99,
-   100.42,
-   100.64,
-   101.36,
-   99.43,
-   99.98,
-   100.99,
-   100.55,
-   100.01,
-   99.62,
-   100.47,
-   99.72,
-   100.5,
-   99.8,
-   99.29,
-   99.84,
-   98.97,
-   98.72,
-   99.05,
-   98.37,
-   98.49,
-   99.7,
-   98.18,
-   98.47,
-   97.93,
-   97.62,
-   97.58,
-   97.49,
-   97.99,
-   98.24,
-   96.65,
-   95.82,
-   96.42,
-   96.65,
-   95.59,
-   95.34,
-   94.74,
-   96.35,
-   95.1,
-   93.97,
-   94.93,
-   96.04,
-   96.82,
-   96.29,
-   94.18,
-   93.9,
-   92.98,
-   92.6,
-   93.26,
-   92.21,
-   92.58,
-   91.35,
-   89.12,
-   88.1,
-   85.92,
-   87.61,
-   86.7,
-   85.63,
-   84.58,
-   83.26,
-   84.13,
-   82.1,
-   83.12,
-   84.09,
-   85.32,
-   86.9,
-   86.2,
-   86.78,
-   85.2,
-   85.82,
-   87.55,
-   89.16,
-   90.73,
-   90.47,
-   89.81,
-   92.39,
-   91.15,
-   92.0,
-   93.32,
-   91.92,
-   91.7,
-   92.53,
-   94.19,
-   95.71,
-   94.71,
-   95.07,
-   93.14,
-   92.8,
-   92.77,
-   92.64,
-   93.58,
-   93.28,
-   92.27,
-   90.75,
-   90.75,
-   91.18,
-   91.58,
-   92.22,
-   91.84,
-   92.01,
-   93.3,
-   92.84,
-   92.92,
-   93.34,
-   93.37,
-   93.55,
-   94.38,
-   93.82,
-   94.4,
-   94.16,
-   93.16,
-   93.41,
-   94.25,
-   93.8,
-   93.05,
-   92.98,
-   92.25,
-   92.2,
-   91.89,
-   91.77,
-   92.16,
-   92.17,
-   91.74,
-   91.55,
-   91.44,
-   91.48,
-   92.38,
-   93.29,
-   93.65,
-   94.81,
-   94.84,
-   96.23,
-   95.21,
-   95.55,
-   95.84,
-   95.65,
-   93.95,
-   94.0,
-   93.8,
-   95.56,
-   96.52,
-   95.94,
-   97.27,
-   99.88,
-   100.15,
-   101.79,
-   100.95,
-   100.74,
-   101.74,
-   101.48,
-   99.83,
-   98.77,
-   98.59,
-   99.92,
-   101.76,
-   102.54,
-   102.52,
-   102.47,
-   103.52,
-   102.4,
-   102.13,
-   101.93,
-   102.67,
-   101.1,
-   99.26,
-   100.82,
-   100.82,
-   100.43,
-   101.13,
-   103.06,
-   102.96,
-   102.48,
-   102.16,
-   102.53,
-   102.87,
-   103.0
-  ],
-  "dates_core": [
-   "2025-12-10",
-   "2025-12-11",
-   "2025-12-12",
-   "2025-12-15",
-   "2025-12-16",
-   "2025-12-17",
-   "2025-12-18",
-   "2025-12-19",
-   "2025-12-22",
-   "2025-12-23",
-   "2025-12-24",
-   "2025-12-25",
-   "2025-12-26",
-   "2025-12-29",
-   "2025-12-30",
-   "2025-12-31",
-   "2026-01-05",
-   "2026-01-06",
-   "2026-01-07",
-   "2026-01-08",
-   "2026-01-09",
-   "2026-01-12",
-   "2026-01-13",
-   "2026-01-14",
-   "2026-01-15",
-   "2026-01-16",
-   "2026-01-19",
-   "2026-01-20",
-   "2026-01-21",
-   "2026-01-22",
-   "2026-01-23",
-   "2026-01-26",
-   "2026-01-27",
-   "2026-01-28",
-   "2026-01-29",
-   "2026-01-30",
-   "2026-02-02",
-   "2026-02-03",
-   "2026-02-04",
-   "2026-02-05",
-   "2026-02-06",
-   "2026-02-09",
-   "2026-02-10",
-   "2026-02-11",
-   "2026-02-12",
-   "2026-02-13",
-   "2026-02-24",
-   "2026-02-25",
-   "2026-02-26",
-   "2026-02-27",
-   "2026-03-02",
-   "2026-03-03",
-   "2026-03-04",
-   "2026-03-05",
-   "2026-03-06",
-   "2026-03-09",
-   "2026-03-10",
-   "2026-03-11",
-   "2026-03-12",
-   "2026-03-13",
-   "2026-03-16",
-   "2026-03-17",
-   "2026-03-18",
-   "2026-03-19",
-   "2026-03-20",
-   "2026-03-23",
-   "2026-03-24",
-   "2026-03-25",
-   "2026-03-26",
-   "2026-03-27",
-   "2026-03-30",
-   "2026-03-31",
-   "2026-04-01",
-   "2026-04-02",
-   "2026-04-03",
-   "2026-04-07",
-   "2026-04-08",
-   "2026-04-09",
-   "2026-04-10",
-   "2026-04-13",
-   "2026-04-14",
-   "2026-04-15",
-   "2026-04-16",
-   "2026-04-17",
-   "2026-04-20",
-   "2026-04-21",
-   "2026-04-22",
-   "2026-04-23",
-   "2026-04-24",
-   "2026-04-27",
-   "2026-04-28",
-   "2026-04-29",
-   "2026-04-30",
-   "2026-05-06",
-   "2026-05-07",
-   "2026-05-08",
-   "2026-05-11",
-   "2026-05-12",
-   "2026-05-13",
-   "2026-05-14",
-   "2026-05-15",
-   "2026-05-18",
-   "2026-05-19",
-   "2026-05-20",
-   "2026-05-21",
-   "2026-05-22",
-   "2026-05-25",
-   "2026-05-26",
-   "2026-05-27",
-   "2026-05-28",
-   "2026-05-29",
-   "2026-06-01",
-   "2026-06-02",
-   "2026-06-03",
-   "2026-06-04",
-   "2026-06-05",
-   "2026-06-08",
-   "2026-06-09",
-   "2026-06-10",
-   "2026-06-11",
-   "2026-06-12",
-   "2026-06-15",
-   "2026-06-16",
-   "2026-06-17",
-   "2026-06-18",
-   "2026-06-22",
-   "2026-06-23",
-   "2026-06-24",
-   "2026-06-25",
-   "2026-06-26",
-   "2026-06-29",
-   "2026-06-30",
-   "2026-07-01",
-   "2026-07-02",
-   "2026-07-03",
-   "2026-07-06",
-   "2026-07-07",
-   "2026-07-08",
-   "2026-07-09",
-   "2026-07-10",
-   "2026-07-13",
-   "2026-07-14",
-   "2026-07-15",
-   "2026-07-16",
-   "2026-07-17",
-   "2026-07-20",
-   "2026-07-21",
-   "2026-07-22",
-   "2026-07-23",
-   "2026-07-24",
-   "2026-07-27",
-   "2026-07-28",
-   "2026-07-29",
-   "2026-07-30",
-   "2026-07-31",
-   "2026-08-03",
-   "2026-08-04",
-   "2026-08-05",
-   "2026-08-06",
-   "2026-08-07",
-   "2026-08-10",
-   "2026-08-11",
-   "2026-08-12",
-   "2026-08-13",
-   "2026-08-14",
-   "2026-08-17",
-   "2026-08-18",
-   "2026-08-19",
-   "2026-08-20",
-   "2026-08-21",
-   "2026-08-24",
-   "2026-08-25",
-   "2026-08-26",
-   "2026-08-27",
-   "2026-08-28",
-   "2026-08-31",
-   "2026-09-01",
-   "2026-09-02",
-   "2026-09-03",
-   "2026-09-04",
-   "2026-09-07",
-   "2026-09-08",
-   "2026-09-09",
-   "2026-09-10",
-   "2026-09-11",
-   "2026-09-14",
-   "2026-09-15",
-   "2026-09-16",
-   "2026-09-17",
-   "2026-09-18",
-   "2026-09-21",
-   "2026-09-22",
-   "2026-09-23",
-   "2026-09-24",
-   "2026-09-28",
-   "2026-09-29",
-   "2026-09-30",
-   "2026-10-08",
-   "2026-10-09",
-   "2026-10-12",
-   "2026-10-13",
-   "2026-10-14",
-   "2026-10-15",
-   "2026-10-16",
-   "2026-10-19",
-   "2026-10-20",
-   "2026-10-21",
-   "2026-10-22",
-   "2026-10-23",
-   "2026-10-26",
-   "2026-10-27",
-   "2026-10-28",
-   "2026-10-29",
-   "2026-10-30",
-   "2026-11-02",
-   "2026-11-03",
-   "2026-11-04",
-   "2026-11-05",
-   "2026-11-06",
-   "2026-11-09",
-   "2026-11-10",
-   "2026-11-11",
-   "2026-11-12",
-   "2026-11-13",
-   "2026-11-16",
-   "2026-11-17",
-   "2026-11-18",
-   "2026-11-19",
-   "2026-11-20",
-   "2026-11-23",
-   "2026-11-24",
-   "2026-11-25",
-   "2026-11-26",
-   "2026-11-27",
-   "2026-11-30",
-   "2026-12-01",
-   "2026-12-02",
-   "2026-12-03",
-   "2026-12-04",
-   "2026-12-07",
-   "2026-12-08",
-   "2026-12-09",
-   "2026-12-10",
-   "2026-12-11",
-   "2026-12-14",
-   "2026-12-15"
-  ],
-  "nav_core": [
-   100.0,
-   100.08,
-   100.52,
-   99.43,
-   98.33,
-   98.7,
-   97.52,
-   97.49,
-   98.53,
-   99.19,
-   99.2,
-   98.81,
-   99.25,
-   98.8,
-   97.77,
-   97.44,
-   98.46,
-   98.88,
-   98.96,
-   98.23,
-   98.62,
-   98.74,
-   98.43,
-   98.62,
-   98.12,
-   97.81,
-   97.56,
-   96.35,
-   97.76,
-   97.59,
-   98.89,
-   100.32,
-   100.36,
-   101.95,
-   101.95,
-   101.95,
-   96.85,
-   99.37,
-   101.49,
-   99.88,
-   99.09,
-   100.83,
-   100.59,
-   101.01,
-   100.83,
-   100.15,
-   101.93,
-   101.97,
-   101.75,
-   101.85,
-   104.1,
-   103.38,
-   102.1,
-   102.24,
-   104.42,
-   108.63,
-   104.71,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   107.86,
-   109.13,
-   110.61,
-   106.09,
-   106.83,
-   105.29,
-   105.62,
-   106.74,
-   106.16,
-   107.65,
-   108.75,
-   109.06,
-   108.96,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   110.3,
-   109.79,
-   109.79,
-   108.38,
-   106.15,
-   103.96,
-   106.08,
-   104.7,
-   104.38,
-   105.17,
-   107.5,
-   108.02,
-   108.0,
-   107.69,
-   108.51,
-   106.47,
-   107.61,
-   109.91,
-   107.92,
-   109.09,
-   111.32,
-   109.77,
-   105.6,
-   105.56,
-   105.2,
-   105.0,
-   104.8,
-   107.89,
-   105.28,
-   103.28,
-   103.28,
-   103.89,
-   104.76,
-   102.42,
-   103.84,
-   104.54,
-   102.97,
-   103.37,
-   102.97,
-   100.59,
-   100.52,
-   101.32,
-   99.27,
-   100.29,
-   98.84,
-   101.73,
-   103.84,
-   102.51,
-   103.59,
-   103.21,
-   103.05,
-   104.32,
-   103.65,
-   103.7,
-   106.21,
-   105.86,
-   101.75,
-   102.9,
-   104.42,
-   103.42,
-   103.01,
-   103.51,
-   104.37,
-   103.73,
-   101.96,
-   101.02,
-   102.09,
-   101.4,
-   101.64,
-   101.85,
-   103.95,
-   104.19,
-   104.57,
-   104.27,
-   104.84,
-   105.1,
-   106.1,
-   104.67,
-   103.79,
-   103.97,
-   103.82,
-   101.88,
-   104.03,
-   104.09,
-   104.89,
-   104.72,
-   109.59,
-   109.33,
-   109.38,
-   108.81,
-   109.36,
-   107.58,
-   108.39,
-   108.39,
-   108.14,
-   107.07,
-   104.8,
-   104.9,
-   106.61,
-   107.05,
-   107.28,
-   106.28,
-   106.87,
-   106.95,
-   106.26,
-   104.82,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   101.76,
-   102.34,
-   101.44,
-   99.69,
-   98.1,
-   97.61,
-   98.18,
-   99.24,
-   98.46,
-   96.6,
-   96.74
-  ]
- }
-}
-</script>
+<script id="fallback-data" type="application/json">{"meta":{"generated_at":"2026-12-16 16:27:10","selection_date":"2026-12-15","quote_date":"2026-12-15","basis":{"micro":"2026-12-11","dividend":"2026-11-30","core":"2026-12-15"},"source":"Tushare(主) / Wind 万得(备)","backup_used":[],"caliber_notes":["估值/财务选股快照取 T-1 交易日(昨收口径), 与原聚宽脚本 avoid_future_data 语义一致","ST 过滤用名称匹配(含\"ST\"/\"退\"), 原脚本用聚宽 is_st 标记","ROE 单季口径: 聚宽 get_history_fundamentals(interval=\"1q\") 返回单季 ROE, 与 Tushare fina_indicator_vip.q_roe 同口径, 故 roe_sq 直接取 q_roe(缺失才回退 roe_waa 累计差分); EPS 单季仍用累计值差分(Tushare fina_indicator.eps 与聚宽 indicator.eps 同为累计口径, 3月期直接取、其余减上期)","财报取数: 用 fina_indicator_vip 按报告期整批取全市场(单期约5000行, 6000/页), 再筛已披露记录; 原按 50 只/批 + fina_indicator 翻页会因单次上限100行截断, 实测丢掉 25%~48% 股票的期中报告期, 导致 ROE 5季序列断裂","财报可见性按自然日截到实际选股日的前一天(而非基准交易日): A股定期报告法定披露截止日(4-30/8-31/10-31)常落周末, 只截到基准交易日会漏掉截止日当天披露的整批报告 —— 如2026三季报截止10-31(周六), 基准日10-30只看到6027条, 截到11-01才看全6697条; 十年30个月度周期中18个受影响, 累计漏看14665条。估值/行情/股息仍严格用基准交易日, 只有财务与股东披露按自然日放宽","股息率用 Tushare daily_basic.dv_ttm(过去12个月现金分红/总市值), 原脚本为近365天登记日分红合计/总市值; 两种口径实测等价: 补全近两年分红记录(按登记日逐自然日拉 14946 条)后自算聚宽口径, 红利价值池 15 期 45 名额命中 28 vs 28(62.2% 完全打平), 红利低波池 20 期 75 名额 47 vs 46(62.7% vs 61.3%)、两口径入选名单同名率 86.7%, 故沿用 dv_ttm 不再自算(自算需全市场分红明细缓存, Actions 每日重建成本高)","质量微盘每周、红利每月调仓均重新查询财务与股东披露: 按每只股票ann_date<=选股基准日选择最新报告(含年报), 财务逐股取最近6期并计算连续5个单季指标, 不再按统一月份切换季度","红利成长为聚宽双池: 红利低波(股息率前10%且>3%→Beta最低50%→5只) + 红利价值(PE 5~50/单季ROE 5~100/单季营收同比 5~100/累计净利同比 10~100→股息率前10%且>3%→3只), 合并去重不强行补足8只","红利价值的营收同比用 Tushare 单季 q_sales_yoy 而非累计 or_yoy: 聚宽 indicator.inc_total_revenue_year_on_year 释义为\"一定期间内营业总收入与上年同期的增长百分比\", 定稿每季度重选时以最新单季为准; 用累计口径会把当期营收下滑但单季回升的票误杀(2026-10-30 的 605117 德业股份 dv_ttm 仅排第 8 而被截断, 换单季口径后回到价值池前 5)","低波Beta为近似口径: 过去252个交易日个股与中证全指(000985.CSI)收益做半衰期63日指数加权回归, 停牌收益按0, 有效观测不足22个视为缺失, 与聚宽raw_beta定义逐条一致, 唯一差异是市场收益聚宽用\"全A按流通市值加权\"; 实测把市场收益换成全A加权只让低波池15期75名额命中从47升到48(62.7%→64.0%), 两个市场基准日收益相关0.9891(但一年累计收益差30个百分点), 代价是每期多252次全市场双接口拉取(单期148秒, 全历史回溯无法承受), 故保留中证全指近似","核心资产为聚宽 V4 双轨定稿: ETF池(黄金/纳指100/双创50/能源化工/恒生科技), 短轨25日(年化上限7/无R²门槛) + 长轨230日(年化上限0.8/R²≥0.6)各半仓, 两轨同选合并满仓; 动量窗口为 days-1 根昨收 + T日开盘价(对齐聚宽09:30竞价后决策), 近期加权对数回归(权重1→2), 得分=年化×R²; 溢价率用120日中位数与最新值双层过滤(预筛最新-中位≤20%, 选中后再判≤10%), 不满足则空仓持现金","成长腿降级: 2026-11-13 起成长腿以双创50(159781)为主序列, 创业板100(159915)仅在主序列当期取不到可用数据时顶替; \"取不到\"指 T日开盘价缺失或可用历史不足 days-1 个交易日 —— 任一命中即该轨当日改按含创业板100的池子重算排名(两轨各自独立降级, 互不影响), 降级事实写入 tracks[*].note; 双创50 可用但动量跑输时照常由四项否决/排名决出, 不算降级。净值缺失不算\"取不到\": 聚宽 calculate_etf_premium 取不到净值时 return 0, 0, 该 ETF 仍有 score 照常参与排名, 看板 etf_premium_rank 逐位对齐同一行为(展示层 fund_premiums 仍如实留空)","溢价率口径: Tushare fund_nav.unit_nav 与聚宽 get_extras(unit_net_value) 同为复权前单位净值, 按 nav_date 与收盘价逐日配对(纳指100 净值常比行情晚1个交易日, 因此必须按日期对齐而非按位置); 513100(纳指100)历史份额折算使 unit_nav 与二级市场价长期偏离约5%~25%, 其溢价读数偏高, 实际防护来自双层过滤将其挡出, 未改口径","质量微盘为 ROEC v7 选股链(无季节审查): 剔次新/688/北交所/ST → PB>0且eps>0前50% → ROE近5季改善前10% → 股东合成分(HHI/CR1/FLNINS加权0.3/0.5/0.2)前50%硬过滤 → 总市值升序前10; 股东数据整体缺失时回退不过滤","股东因子取最新报告期: 在 ann_date<=可见截断日 的已披露范围内, 逐股取 end_date 最大的那一期(含年报), 不按固定历史窗口取数; 聚宽脚本 _holder_factors 用的是 [选股日-250天, 选股日-120天] 窗口, 两者在新一期定期报告披露后会取到不同报告期 —— 实测 2026-12-08 选股日 603768 常青股份因看板多纳入 20260930 三季报, holder_comp 分位由 0.4900 抬到 0.5000 恰好卡在 <0.5 边界被剔除, 聚宽侧保留, 属口径差异而非数据错误","选股基准按各子策略真实调仓周期钉死(对齐聚宽调度): 质量微盘每周一09:26选股→基准为上周五, 红利每月首个交易日→基准为前一交易日, 核心资产日频→T-1; 周内/月内名单保持不变","备用源为 Wind 万得插件(仅 Tushare 缺数/失败时启用, meta.backup_used 留痕; 中证红利 Wind 代码为 000922.CSI)"]},"b1":{"holdings":[{"code":"003011","name":"海象新材","total_mv":16.1,"holder_comp":0.466,"report_period":"20260930","close":15.73,"pct_chg":-1.1935,"sw_l1":"轻工制造","sw_l2":"家居用品","is_new":false},{"code":"300838","name":"浙江力诺","total_mv":16.2,"holder_comp":0.244,"report_period":"20260930","close":11.71,"pct_chg":-0.7627,"sw_l1":"机械设备","sw_l2":"通用设备","is_new":false},{"code":"300645","name":"正元智慧","total_mv":17.1,"holder_comp":0.4607,"report_period":"20260930","close":11.76,"pct_chg":-1.425,"sw_l1":"计算机","sw_l2":"计算机设备","is_new":false},{"code":"002136","name":"安 纳 达","total_mv":20.1,"holder_comp":0.1633,"report_period":"20260930","close":9.41,"pct_chg":-0.3178,"sw_l1":"基础化工","sw_l2":"化学原料","is_new":false},{"code":"300165","name":"天瑞仪器","total_mv":20.8,"holder_comp":0.1933,"report_period":"20260930","close":4.18,"pct_chg":0.0,"sw_l1":"机械设备","sw_l2":"通用设备","is_new":false},{"code":"002486","name":"嘉麟杰","total_mv":20.9,"holder_comp":0.2553,"report_period":"20260930","close":2.54,"pct_chg":1.6,"sw_l1":"纺织服饰","sw_l2":"服装家纺","is_new":false},{"code":"603176","name":"汇通集团","total_mv":21.4,"holder_comp":0.3413,"report_period":"20260930","close":4.5,"pct_chg":-1.3158,"sw_l1":"建筑装饰","sw_l2":"基础建设","is_new":false},{"code":"603768","name":"常青股份","total_mv":21.8,"holder_comp":0.4633,"report_period":"20260930","close":9.09,"pct_chg":-0.1099,"sw_l1":"汽车","sw_l2":"汽车零部件","is_new":false},{"code":"300112","name":"万讯自控","total_mv":22.8,"holder_comp":0.146,"report_period":"20260930","close":7.07,"pct_chg":1.4347,"sw_l1":"机械设备","sw_l2":"通用设备","is_new":false},{"code":"002963","name":"豪尔赛","total_mv":23.3,"holder_comp":0.3767,"report_period":"20260930","close":15.49,"pct_chg":-1.6508,"sw_l1":"建筑装饰","sw_l2":"装修装饰Ⅱ","is_new":false}],"changes":{"new":[],"exited":[]},"pool_meta":{"periods":["20260930"],"selection_reports":{"003011.SZ":"20260930","300838.SZ":"20260930","300645.SZ":"20260930","002136.SZ":"20260930","300165.SZ":"20260930","002486.SZ":"20260930","603176.SH":"20260930","603768.SH":"20260930","300112.SZ":"20260930","002963.SZ":"20260930"}}},"etf":{"tracks":{"短轨":{"days":25,"max_annualized":7.0,"min_r2":0.0,"pick":"159981","pick_name":"能源化工","note":null,"detail":{"518880":{"name":"黄金ETF","annualized":-0.19,"r2":0.1,"score":-0.02,"median_premium":-0.0,"latest_premium":0.0,"pass":false},"513100":{"name":"纳指100","annualized":-0.35,"r2":0.3,"score":-0.1,"median_premium":0.13,"latest_premium":0.21,"pass":false},"159781":{"name":"双创50","annualized":0.4,"r2":0.05,"score":0.02,"median_premium":0.0,"latest_premium":-0.0,"pass":false},"159981":{"name":"能源化工","annualized":0.51,"r2":0.24,"score":0.12,"median_premium":-0.0,"latest_premium":-0.01,"pass":true},"513130":{"name":"恒生科技","annualized":-0.4,"r2":0.26,"score":-0.1,"median_premium":-0.01,"latest_premium":-0.0,"pass":false}}},"慢轨":{"days":230,"max_annualized":0.8,"min_r2":0.6,"pick":null,"pick_name":null,"note":null,"detail":{"518880":{"name":"黄金ETF","annualized":-0.3,"r2":0.77,"score":-0.23,"median_premium":-0.0,"latest_premium":0.0,"pass":false},"513100":{"name":"纳指100","annualized":0.25,"r2":0.54,"score":0.14,"median_premium":0.13,"latest_premium":0.21,"pass":false},"159781":{"name":"双创50","annualized":-0.34,"r2":0.16,"score":-0.05,"median_premium":0.0,"latest_premium":-0.0,"pass":false},"159981":{"name":"能源化工","annualized":0.36,"r2":0.51,"score":0.18,"median_premium":-0.0,"latest_premium":-0.01,"pass":false},"513130":{"name":"恒生科技","annualized":-0.41,"r2":0.86,"score":-0.35,"median_premium":-0.01,"latest_premium":-0.0,"pass":false}}}},"targets":[{"code":"159981","name":"能源化工","weight":0.5,"close":1.764,"pct_chg":0.2843,"premium_pct":-1.0,"is_new":false}],"cash":false,"changes":{"new":[],"exited":[]},"pool":[{"code":"518880","name":"黄金ETF","close":7.563,"pct_chg":-0.1452,"open":7.513,"premium_pct":0.0},{"code":"513100","name":"纳指100","close":2.09,"pct_chg":-0.0956,"open":2.082,"premium_pct":21.0},{"code":"159781","name":"双创50","close":0.739,"pct_chg":0.5442,"open":0.725,"premium_pct":-0.0},{"code":"159915","name":"创业板100","close":2.346,"pct_chg":0.2564,"open":2.317,"premium_pct":0.0},{"code":"159981","name":"能源化工","close":1.764,"pct_chg":0.2843,"open":1.752,"premium_pct":-1.0},{"code":"513130","name":"恒生科技","close":0.444,"pct_chg":-0.8929,"open":0.443,"premium_pct":-0.0}]},"dividend":{"holdings":[{"code":"600941","name":"中国移动","pb":1.59,"pe":16.2,"pe_ttm":17.4,"dv_ttm":4.59,"pool":"红利低波","report_period":"20260930","close":105.34,"pct_chg":0.3238,"sw_l1":"通信","sw_l2":"通信服务","is_new":false},{"code":"600803","name":"新奥股份","pb":2.83,"pe":13.7,"pe_ttm":15.5,"dv_ttm":4.63,"pool":"红利低波","report_period":"20260930","close":21.42,"pct_chg":-0.0467,"sw_l1":"公用事业","sw_l2":"燃气Ⅱ","is_new":false},{"code":"601166","name":"兴业银行","pb":0.49,"pe":5.3,"pe_ttm":5.5,"dv_ttm":5.44,"pool":"红利低波","report_period":"20260930","close":19.31,"pct_chg":-0.3612,"sw_l1":"银行","sw_l2":"股份制银行Ⅱ","is_new":false},{"code":"601077","name":"渝农商行","pb":0.55,"pe":6.5,"pe_ttm":6.1,"dv_ttm":4.59,"pool":"红利低波","report_period":"20260930","close":6.99,"pct_chg":-1.2712,"sw_l1":"银行","sw_l2":"农商行Ⅱ","is_new":false},{"code":"600887","name":"伊利股份","pb":3.61,"pe":17.7,"pe_ttm":20.6,"dv_ttm":4.25,"pool":"红利低波","report_period":"20260930","close":34.86,"pct_chg":0.4032,"sw_l1":"食品饮料","sw_l2":"饮料乳品","is_new":false},{"code":"002532","name":"天山铝业","pb":1.41,"pe":9.6,"pe_ttm":5.8,"dv_ttm":9.4,"pool":"红利价值","report_period":"20260930","close":10.17,"pct_chg":0.3949,"sw_l1":"有色金属","sw_l2":"工业金属","is_new":false},{"code":"601919","name":"中远海控","pb":1.1,"pe":8.6,"pe_ttm":7.7,"dv_ttm":4.98,"pool":"红利价值","report_period":"20260930","close":17.43,"pct_chg":0.23,"sw_l1":"交通运输","sw_l2":"航运港口","is_new":false},{"code":"600285","name":"羚锐制药","pb":3.87,"pe":17.6,"pe_ttm":16.2,"dv_ttm":4.66,"pool":"红利价值","report_period":"20260930","close":27.2,"pct_chg":1.1152,"sw_l1":"医药生物","sw_l2":"中药Ⅱ","is_new":false}],"changes":{"new":[],"exited":[]}},"strategy_scores":{"质量微盘":{"5":6.0688,"10":0.0065,"15":1.8696,"20":0.7069},"红利成长":{"5":0.2367,"10":0.4514,"15":0.5304,"20":0.1224},"核心资产":{"5":-0.4449,"10":-0.5197,"15":-0.5163,"20":-0.3674}},"rotation":{"date":"20261215","initialized":true,"slots":{"5":{"owner":"质量微盘","challenger":"质量微盘","status":"hold","today":6.068808,"yesterday":3.04132,"rise":null,"note":"现任连任，无需rise确认"},"10":{"owner":"红利成长","challenger":"红利成长","status":"hold","today":0.451351,"yesterday":0.494659,"rise":null,"note":"现任连任，无需rise确认"},"15":{"owner":"质量微盘","challenger":"质量微盘","status":"hold","today":1.869647,"yesterday":2.315571,"rise":null,"note":"现任连任，无需rise确认"},"20":{"owner":"质量微盘","challenger":"质量微盘","status":"hold","today":0.706879,"yesterday":0.222126,"rise":null,"note":"现任连任，无需rise确认"}},"weights":{"质量微盘":0.6000000000000001,"红利成长":0.2,"核心资产":0.0},"cash":0.19999999999999996},"microcap":{"signal":{"date":"2026-12-15","池换手率%":1.99,"量能分位%":0.0,"量能状态":"冰点","成交额MA10亿":147.6,"较近90日高点回撤%":32.0,"池指数":2031.4,"指数vsMA20":"上方","活跃分位%":0.0,"情绪分位%":16.0,"情绪非零分位%":0.0,"象限":"双冷","涨停数_市场":41,"涨停数_微盘400":1,"涨停数_L1":0,"最高连板_市场":5,"最高连板_400":1,"最高连板_L1":0,"晋级率_400%":null,"打板溢价_400%":null,"炸板数_400":0},"tier":{"市场":{"lu":41,"ld":31,"broken":30,"streak":5,"adv":16.0,"prem":0.12},"微盘400":{"lu":1,"ld":1,"broken":0,"streak":1,"adv":null,"prem":null},"L1":{"lu":0,"ld":0,"broken":0,"streak":0,"adv":null,"prem":null}},"trend":[{"date":"2026-06-23","turn":3.04,"amt_pct":null,"lu400":6,"senti_pct":77.0,"quad":"数据不足"},{"date":"2026-06-24","turn":2.98,"amt_pct":null,"lu400":1,"senti_pct":14.0,"quad":"数据不足"},{"date":"2026-06-25","turn":2.62,"amt_pct":null,"lu400":0,"senti_pct":5.0,"quad":"数据不足"},{"date":"2026-06-26","turn":2.6,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-06-29","turn":3.02,"amt_pct":null,"lu400":6,"senti_pct":77.0,"quad":"数据不足"},{"date":"2026-06-30","turn":2.64,"amt_pct":null,"lu400":4,"senti_pct":55.0,"quad":"数据不足"},{"date":"2026-07-01","turn":3.36,"amt_pct":null,"lu400":10,"senti_pct":94.0,"quad":"数据不足"},{"date":"2026-07-02","turn":3.12,"amt_pct":null,"lu400":7,"senti_pct":83.0,"quad":"数据不足"},{"date":"2026-07-03","turn":3.15,"amt_pct":null,"lu400":4,"senti_pct":55.0,"quad":"数据不足"},{"date":"2026-07-06","turn":2.7,"amt_pct":null,"lu400":3,"senti_pct":42.0,"quad":"数据不足"},{"date":"2026-07-07","turn":2.53,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-08","turn":2.12,"amt_pct":null,"lu400":2,"senti_pct":26.0,"quad":"数据不足"},{"date":"2026-07-09","turn":2.31,"amt_pct":null,"lu400":2,"senti_pct":26.0,"quad":"数据不足"},{"date":"2026-07-10","turn":2.99,"amt_pct":null,"lu400":7,"senti_pct":83.0,"quad":"数据不足"},{"date":"2026-07-13","turn":2.7,"amt_pct":null,"lu400":2,"senti_pct":26.0,"quad":"数据不足"},{"date":"2026-07-14","turn":2.61,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-15","turn":2.57,"amt_pct":null,"lu400":3,"senti_pct":42.0,"quad":"数据不足"},{"date":"2026-07-16","turn":2.57,"amt_pct":null,"lu400":3,"senti_pct":42.0,"quad":"数据不足"},{"date":"2026-07-17","turn":3.05,"amt_pct":null,"lu400":0,"senti_pct":5.0,"quad":"数据不足"},{"date":"2026-07-20","turn":3.58,"amt_pct":null,"lu400":2,"senti_pct":26.0,"quad":"数据不足"},{"date":"2026-07-21","turn":3.95,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-22","turn":2.6,"amt_pct":null,"lu400":0,"senti_pct":5.0,"quad":"数据不足"},{"date":"2026-07-23","turn":2.65,"amt_pct":null,"lu400":4,"senti_pct":56.0,"quad":"数据不足"},{"date":"2026-07-24","turn":2.09,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-27","turn":2.4,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-28","turn":2.33,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-07-29","turn":2.68,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-07-30","turn":2.77,"amt_pct":null,"lu400":0,"senti_pct":5.0,"quad":"数据不足"},{"date":"2026-07-31","turn":2.82,"amt_pct":null,"lu400":5,"senti_pct":68.0,"quad":"数据不足"},{"date":"2026-08-03","turn":2.87,"amt_pct":null,"lu400":4,"senti_pct":56.0,"quad":"数据不足"},{"date":"2026-08-04","turn":2.75,"amt_pct":null,"lu400":4,"senti_pct":56.0,"quad":"数据不足"},{"date":"2026-08-05","turn":2.53,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-08-06","turn":2.67,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-08-07","turn":2.46,"amt_pct":null,"lu400":1,"senti_pct":16.0,"quad":"数据不足"},{"date":"2026-08-10","turn":2.93,"amt_pct":null,"lu400":6,"senti_pct":77.0,"quad":"数据不足"},{"date":"2026-08-11","turn":2.39,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-08-12","turn":2.16,"amt_pct":null,"lu400":3,"senti_pct":43.0,"quad":"数据不足"},{"date":"2026-08-13","turn":2.36,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-08-14","turn":2.19,"amt_pct":null,"lu400":7,"senti_pct":84.0,"quad":"数据不足"},{"date":"2026-08-17","turn":2.52,"amt_pct":null,"lu400":6,"senti_pct":77.0,"quad":"数据不足"},{"date":"2026-08-18","turn":2.48,"amt_pct":null,"lu400":5,"senti_pct":68.0,"quad":"数据不足"},{"date":"2026-08-19","turn":2.74,"amt_pct":null,"lu400":4,"senti_pct":56.0,"quad":"数据不足"},{"date":"2026-08-20","turn":2.57,"amt_pct":null,"lu400":4,"senti_pct":56.0,"quad":"数据不足"},{"date":"2026-08-21","turn":2.35,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-08-24","turn":2.49,"amt_pct":null,"lu400":1,"senti_pct":15.0,"quad":"数据不足"},{"date":"2026-08-25","turn":2.77,"amt_pct":null,"lu400":5,"senti_pct":68.0,"quad":"数据不足"},{"date":"2026-08-26","turn":2.3,"amt_pct":null,"lu400":3,"senti_pct":43.0,"quad":"数据不足"},{"date":"2026-08-27","turn":2.22,"amt_pct":null,"lu400":2,"senti_pct":27.0,"quad":"数据不足"},{"date":"2026-08-28","turn":2.58,"amt_pct":null,"lu400":7,"senti_pct":84.0,"quad":"数据不足"},{"date":"2026-08-31","turn":3.15,"amt_pct":null,"lu400":6,"senti_pct":78.0,"quad":"数据不足"},{"date":"2026-09-01","turn":3.06,"amt_pct":null,"lu400":5,"senti_pct":68.0,"quad":"数据不足"},{"date":"2026-09-02","turn":2.65,"amt_pct":21.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-09-03","turn":2.68,"amt_pct":23.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-09-04","turn":2.89,"amt_pct":37.0,"lu400":5,"senti_pct":68.0,"quad":"低活跃·高情绪"},{"date":"2026-09-07","turn":2.58,"amt_pct":17.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"},{"date":"2026-09-08","turn":2.75,"amt_pct":28.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-09-09","turn":2.58,"amt_pct":16.0,"lu400":2,"senti_pct":27.0,"quad":"双冷"},{"date":"2026-09-10","turn":2.43,"amt_pct":10.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-09-11","turn":2.89,"amt_pct":36.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-09-14","turn":2.47,"amt_pct":11.0,"lu400":5,"senti_pct":68.0,"quad":"低活跃·高情绪"},{"date":"2026-09-15","turn":2.5,"amt_pct":12.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"},{"date":"2026-09-16","turn":2.3,"amt_pct":5.0,"lu400":6,"senti_pct":78.0,"quad":"低活跃·高情绪"},{"date":"2026-09-17","turn":2.41,"amt_pct":9.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-09-18","turn":2.42,"amt_pct":9.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-09-21","turn":2.89,"amt_pct":36.0,"lu400":6,"senti_pct":78.0,"quad":"低活跃·高情绪"},{"date":"2026-09-22","turn":2.92,"amt_pct":38.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"},{"date":"2026-09-23","turn":2.51,"amt_pct":13.0,"lu400":3,"senti_pct":42.0,"quad":"过渡带"},{"date":"2026-09-24","turn":2.42,"amt_pct":9.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-09-28","turn":2.58,"amt_pct":17.0,"lu400":3,"senti_pct":42.0,"quad":"过渡带"},{"date":"2026-09-29","turn":2.6,"amt_pct":19.0,"lu400":5,"senti_pct":68.0,"quad":"低活跃·高情绪"},{"date":"2026-09-30","turn":2.5,"amt_pct":12.0,"lu400":3,"senti_pct":42.0,"quad":"过渡带"},{"date":"2026-10-08","turn":2.94,"amt_pct":39.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-09","turn":3.2,"amt_pct":55.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-12","turn":2.84,"amt_pct":34.0,"lu400":9,"senti_pct":93.0,"quad":"低活跃·高情绪"},{"date":"2026-10-13","turn":3.16,"amt_pct":52.0,"lu400":6,"senti_pct":78.0,"quad":"过渡带"},{"date":"2026-10-14","turn":2.8,"amt_pct":33.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-10-15","turn":3.02,"amt_pct":45.0,"lu400":2,"senti_pct":27.0,"quad":"过渡带"},{"date":"2026-10-16","turn":3.06,"amt_pct":46.0,"lu400":5,"senti_pct":68.0,"quad":"过渡带"},{"date":"2026-10-19","turn":2.9,"amt_pct":38.0,"lu400":1,"senti_pct":15.0,"quad":"双冷"},{"date":"2026-10-20","turn":2.41,"amt_pct":9.0,"lu400":1,"senti_pct":15.0,"quad":"双冷"},{"date":"2026-10-21","turn":2.4,"amt_pct":8.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-22","turn":2.64,"amt_pct":21.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-23","turn":3.61,"amt_pct":75.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-26","turn":2.9,"amt_pct":38.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-10-27","turn":2.6,"amt_pct":18.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-10-28","turn":2.72,"amt_pct":26.0,"lu400":2,"senti_pct":27.0,"quad":"双冷"},{"date":"2026-10-29","turn":2.49,"amt_pct":12.0,"lu400":2,"senti_pct":27.0,"quad":"双冷"},{"date":"2026-10-30","turn":3.2,"amt_pct":55.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-11-02","turn":3.65,"amt_pct":76.0,"lu400":1,"senti_pct":15.0,"quad":"高活跃·低情绪"},{"date":"2026-11-03","turn":2.88,"amt_pct":35.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-11-04","turn":3.41,"amt_pct":65.0,"lu400":2,"senti_pct":27.0,"quad":"高活跃·低情绪"},{"date":"2026-11-05","turn":3.21,"amt_pct":55.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-11-06","turn":2.53,"amt_pct":13.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-11-09","turn":2.61,"amt_pct":19.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-11-10","turn":2.41,"amt_pct":8.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-11-11","turn":2.61,"amt_pct":19.0,"lu400":5,"senti_pct":68.0,"quad":"低活跃·高情绪"},{"date":"2026-11-12","turn":2.66,"amt_pct":22.0,"lu400":1,"senti_pct":15.0,"quad":"双冷"},{"date":"2026-11-13","turn":2.39,"amt_pct":7.0,"lu400":1,"senti_pct":15.0,"quad":"双冷"},{"date":"2026-11-16","turn":2.35,"amt_pct":6.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-11-17","turn":2.6,"amt_pct":18.0,"lu400":5,"senti_pct":68.0,"quad":"低活跃·高情绪"},{"date":"2026-11-18","turn":2.45,"amt_pct":10.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"},{"date":"2026-11-19","turn":2.43,"amt_pct":9.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-11-20","turn":3.02,"amt_pct":44.0,"lu400":0,"senti_pct":5.0,"quad":"过渡带"},{"date":"2026-11-23","turn":3.47,"amt_pct":68.0,"lu400":2,"senti_pct":28.0,"quad":"高活跃·低情绪"},{"date":"2026-11-24","turn":2.8,"amt_pct":31.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-11-25","turn":2.87,"amt_pct":34.0,"lu400":4,"senti_pct":56.0,"quad":"过渡带"},{"date":"2026-11-26","turn":2.76,"amt_pct":29.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-11-27","turn":3.48,"amt_pct":69.0,"lu400":7,"senti_pct":84.0,"quad":"双热"},{"date":"2026-11-30","turn":3.17,"amt_pct":53.0,"lu400":5,"senti_pct":68.0,"quad":"过渡带"},{"date":"2026-12-01","turn":2.83,"amt_pct":32.0,"lu400":2,"senti_pct":27.0,"quad":"双冷"},{"date":"2026-12-02","turn":2.49,"amt_pct":11.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-12-03","turn":2.62,"amt_pct":19.0,"lu400":10,"senti_pct":94.0,"quad":"低活跃·高情绪"},{"date":"2026-12-04","turn":2.96,"amt_pct":39.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-12-07","turn":2.54,"amt_pct":14.0,"lu400":1,"senti_pct":15.0,"quad":"双冷"},{"date":"2026-12-08","turn":2.65,"amt_pct":21.0,"lu400":3,"senti_pct":43.0,"quad":"过渡带"},{"date":"2026-12-09","turn":2.16,"amt_pct":1.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-12-10","turn":2.28,"amt_pct":3.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"},{"date":"2026-12-11","turn":2.4,"amt_pct":7.0,"lu400":2,"senti_pct":28.0,"quad":"双冷"},{"date":"2026-12-14","turn":2.29,"amt_pct":3.0,"lu400":0,"senti_pct":5.0,"quad":"双冷"},{"date":"2026-12-15","turn":1.99,"amt_pct":0.0,"lu400":1,"senti_pct":16.0,"quad":"双冷"}],"risk":{"date":"2026-12-15","signals":[{"key":"breadth10","label":"微盘400宽度","unit":"%","hint":"close>MA20 占比 · 250日分位","value":84.0,"pct":85.6,"z":null,"level":"hot"},{"key":"pb_spread","label":"PB价差","unit":"倍","hint":"全A小/大市值组 PB 中位数比 · 750日分位","value":0.7864,"pct":18.8,"z":null,"level":"normal"},{"key":"corr60","label":"截面相关","unit":"","hint":"池内60日收益两两相关均值 · 250日分位","value":0.68,"pct":99.2,"z":null,"level":"warn"},{"key":"ls_vol_ratio","label":"多空波动比","unit":"","hint":"(池-全A)20日年化波动 / 全A · 250日分位","value":0.34,"pct":4.4,"z":null,"level":"normal"},{"key":"qs_share","label":"小成交额∩高换手","unit":"%","hint":"低成交额高分位换手的成交额占比 · 250日分位","value":1.37,"pct":16.4,"z":null,"level":"normal"},{"key":"margin_pool_ratio","label":"两融池占比","unit":"%","hint":"流通市值最小1000只融资余额 / 全市场 · 90日z","value":1.96,"pct":null,"z":1.05,"level":"normal"}],"dates":["2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-28","2026-09-29","2026-09-30","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"series":{"breadth10":[9.0,4.75,3.0,2.25,2.5,3.25,6.75,10.0,18.5,18.5,5.5,4.25,4.25,11.25,5.0,14.5,32.25,44.5,14.25,2.0,1.25,1.75,5.25,1.75,7.5,15.75,45.25,40.75,68.5,89.75,93.75,98.0,98.75,98.5,99.75,99.5,99.75,99.25,98.75,98.75,98.25,87.25,92.5,90.5,79.0,93.0,89.25,83.25,87.0,91.5,94.25,90.0,69.25,68.0,74.5,82.75,72.25,47.25,14.75,17.5,3.0,8.0,11.0,14.25,51.0,62.75,51.25,50.25,40.0,62.5,58.25,53.75,57.25,30.5,56.75,15.0,6.25,9.5,5.0,8.25,8.5,3.25,4.5,5.5,2.25,3.25,1.5,1.0,2.25,2.0,2.25,6.25,3.75,2.75,14.25,47.75,41.0,17.75,7.5,4.25,2.5,1.25,0.75,0.75,1.0,1.25,0.5,0.75,4.75,6.0,14.0,56.0,5.5,3.25,27.75,12.5,57.25,87.25,89.0,84.0],"pb_spread":[0.5993,0.5529,0.5477,0.5475,0.5476,0.5188,0.5328,0.5548,0.5696,0.5945,0.576,0.5935,0.5615,0.5932,0.6247,0.6367,0.6465,0.6721,0.7194,0.7239,0.6786,0.668,0.7061,0.6965,0.6898,0.7393,0.7511,0.7889,0.7627,0.8226,0.7705,0.7338,0.719,0.6888,0.7169,0.7152,0.7123,0.7085,0.6927,0.6743,0.6792,0.7197,0.7339,0.7192,0.7327,0.7549,0.7563,0.7376,0.751,0.7464,0.7642,0.7705,0.7384,0.7574,0.7479,0.7703,0.7638,0.7616,0.7412,0.7502,0.7325,0.7266,0.7353,0.7346,0.7426,0.7404,0.7462,0.7446,0.7785,0.7905,0.8018,0.8365,0.8386,0.8455,0.848,0.8379,0.8455,0.8529,0.8391,0.8328,0.8275,0.8371,0.8113,0.8396,0.839,0.8144,0.8411,0.8583,0.8495,0.8429,0.8158,0.8149,0.8201,0.8207,0.81,0.81,0.8182,0.8392,0.8618,0.8431,0.8342,0.8033,0.8021,0.7842,0.7895,0.7855,0.7754,0.7877,0.7624,0.7741,0.7709,0.7994,0.7864,0.7496,0.7668,0.757,0.7617,0.7801,0.806,0.7864],"corr60":[0.54,0.54,0.55,0.54,0.54,0.54,0.55,0.54,0.53,0.51,0.51,0.5,0.5,0.51,0.52,0.52,0.51,0.51,0.51,0.52,0.51,0.52,0.55,0.55,0.57,0.57,0.57,0.56,0.56,0.58,0.58,0.59,0.6,0.6,0.62,0.62,0.61,0.61,0.6,0.6,0.6,0.6,0.6,0.6,0.59,0.59,0.59,0.59,0.59,0.58,0.58,0.58,0.58,0.58,0.57,0.57,0.57,0.58,0.59,0.59,0.6,0.59,0.59,0.58,0.59,0.59,0.58,0.58,0.58,0.58,0.57,0.57,0.57,0.56,0.55,0.55,0.56,0.56,0.53,0.52,0.52,0.52,0.5,0.49,0.49,0.5,0.5,0.51,0.51,0.5,0.49,0.51,0.51,0.51,0.51,0.52,0.52,0.52,0.52,0.52,0.53,0.53,0.56,0.58,0.58,0.57,0.58,0.63,0.64,0.64,0.64,0.64,0.65,0.66,0.68,0.68,0.68,0.69,0.68,0.68],"ls_vol_ratio":[0.98,1.05,1.08,1.02,1.06,0.91,0.89,0.89,0.92,0.85,0.86,0.87,0.86,0.93,0.79,0.73,0.77,0.76,0.62,0.63,0.63,0.59,0.59,0.59,0.55,0.55,0.55,0.55,0.51,0.55,0.55,0.58,0.58,0.58,0.67,0.67,0.66,0.63,0.78,0.82,0.68,0.55,0.5,0.55,0.58,0.57,0.57,0.63,0.7,0.62,0.63,0.55,0.61,0.6,0.52,0.54,0.54,0.55,0.54,0.57,0.67,0.86,0.9,0.87,0.9,0.88,0.86,0.86,0.8,0.77,0.76,0.78,0.72,0.67,0.73,0.7,0.64,0.65,0.71,0.72,0.64,0.6,0.57,0.6,0.58,0.55,0.53,0.47,0.42,0.41,0.41,0.4,0.39,0.4,0.39,0.42,0.45,0.42,0.37,0.37,0.38,0.41,0.4,0.38,0.37,0.36,0.38,0.3,0.3,0.31,0.29,0.33,0.32,0.32,0.33,0.31,0.31,0.35,0.35,0.34],"qs_share":[2.09,2.29,3.21,2.49,2.4,2.36,3.06,2.36,2.48,2.47,2.91,2.64,1.09,1.54,1.59,2.32,1.35,1.52,2.08,2.86,2.83,3.2,2.62,2.36,3.44,2.02,2.25,2.51,1.54,2.74,2.54,1.28,1.15,1.25,1.35,1.88,1.38,1.23,1.16,1.47,1.42,0.9,1.56,1.24,1.52,1.38,1.28,1.55,0.59,1.42,1.09,2.48,1.32,1.76,1.37,0.92,1.16,1.33,2.58,2.1,2.61,1.76,2.62,2.25,0.8,1.45,0.91,0.51,1.98,1.79,0.68,1.4,1.93,1.39,1.74,1.49,3.01,1.77,2.53,1.91,1.34,1.12,2.24,1.15,1.37,2.28,1.86,2.26,3.18,2.19,1.99,2.35,1.74,2.14,1.18,1.21,0.79,1.53,2.1,1.64,3.16,3.06,3.34,3.67,3.16,2.43,2.64,2.32,2.43,2.58,1.39,1.93,2.09,2.4,1.74,1.4,1.14,2.0,1.52,1.37],"margin_pool_ratio":[1.58,1.57,1.54,1.53,1.5,1.5,1.48,1.5,1.5,1.51,1.49,1.52,1.5,1.51,1.54,1.58,1.58,1.6,1.66,1.72,1.71,1.69,1.7,1.67,1.7,1.71,1.75,1.76,1.78,1.76,1.77,1.75,1.72,1.69,1.72,1.71,1.71,1.72,1.73,1.73,1.68,1.7,1.7,1.68,1.68,1.7,1.74,1.71,1.71,1.75,1.71,1.75,1.73,1.76,1.78,1.78,1.8,1.73,1.77,1.75,1.7,1.71,1.7,1.7,1.71,1.69,1.73,1.69,1.71,1.7,1.71,1.69,1.73,1.81,1.81,1.81,1.84,1.88,1.86,1.84,1.82,1.85,1.85,1.84,1.84,1.84,1.82,1.85,1.88,1.87,1.88,1.88,1.94,1.92,1.92,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.94,1.97,null,null,null,null,0.69,null,0.69,1.95,1.96]},"pct":{"breadth10":[16.0,10.0,7.6,5.2,6.0,8.8,15.2,19.6,28.4,28.8,13.2,10.4,10.8,23.2,13.2,26.4,44.8,52.8,26.4,4.8,2.0,3.6,15.2,4.0,20.0,31.6,57.2,54.0,71.2,97.6,99.6,100.0,100.0,99.6,100.0,99.6,100.0,98.8,98.4,98.4,96.8,89.6,95.2,93.6,77.2,95.2,92.0,81.2,87.6,93.6,95.6,92.0,69.6,68.8,72.8,79.6,70.8,57.6,29.6,32.8,10.4,21.2,24.8,29.2,59.6,64.8,59.2,58.0,50.8,63.6,62.0,59.6,60.8,43.6,60.4,30.4,18.0,24.0,15.6,22.4,23.2,11.2,14.4,18.4,7.2,12.0,3.2,1.2,8.4,7.2,9.2,22.8,14.8,11.6,36.0,58.0,54.0,40.0,26.0,17.2,10.4,2.8,0.4,0.8,2.4,4.4,0.4,1.6,22.8,27.2,40.0,68.0,26.4,18.0,50.4,38.8,69.2,90.4,91.2,85.6],"pb_spread":[0.8,0.2,0.2,0.2,0.4,0.2,0.4,1.4,1.8,2.4,2.2,2.6,1.6,2.7,3.7,3.9,4.1,5.4,7.9,8.3,5.8,4.8,7.9,7.5,7.5,9.9,10.5,12.6,10.8,22.6,11.4,9.5,8.7,7.2,8.8,8.8,8.6,8.4,7.6,5.6,6.1,10.4,11.3,10.2,11.3,12.9,13.1,12.1,12.8,12.8,14.1,14.8,12.2,13.8,13.0,15.0,14.4,14.2,12.8,13.3,10.9,10.9,12.0,11.9,13.5,13.1,13.8,13.8,18.2,18.9,21.1,34.3,35.8,38.9,40.2,35.3,39.2,42.6,35.9,32.1,29.4,34.5,23.1,37.0,36.1,24.7,37.8,47.5,42.0,38.7,25.7,25.1,27.1,27.4,22.3,22.4,26.8,37.1,50.0,39.9,32.9,20.4,20.3,17.5,17.9,17.6,16.9,17.9,14.9,16.5,16.3,20.4,18.2,13.4,15.5,14.4,15.0,18.2,23.5,18.8],"corr60":[78.8,78.8,79.2,78.8,77.2,76.8,79.2,78.4,73.6,70.8,70.4,70.0,69.6,72.4,72.4,72.4,71.2,70.4,70.8,72.4,69.6,72.0,78.8,78.8,79.6,79.6,78.8,78.4,78.4,80.4,80.8,82.4,84.8,86.4,90.0,88.4,88.0,87.6,84.4,81.2,82.4,80.8,79.2,78.8,77.6,77.2,75.6,76.4,76.8,74.0,72.4,71.6,72.4,71.2,68.4,68.8,68.0,70.8,74.8,74.0,79.2,77.6,72.8,69.6,76.0,74.8,68.4,69.6,69.6,66.8,62.0,62.0,61.2,60.8,58.4,59.2,59.2,58.8,51.6,48.4,48.4,50.0,43.6,42.8,42.8,42.8,43.2,44.8,44.4,42.0,40.8,43.6,42.8,43.2,44.8,48.8,46.8,46.8,50.0,49.2,52.0,52.0,60.8,67.2,67.2,63.6,67.6,95.2,98.4,97.6,99.6,100.0,100.0,100.0,100.0,99.6,100.0,100.0,99.2,99.2],"ls_vol_ratio":[98.8,100.0,100.0,99.2,99.6,95.6,94.8,94.8,95.6,89.6,89.6,92.0,90.4,96.8,74.4,56.4,70.4,67.6,27.6,29.2,28.4,20.4,21.6,20.8,14.8,15.2,14.8,14.8,9.2,16.4,17.2,22.4,22.0,23.2,43.2,43.2,40.0,33.6,73.6,80.4,45.6,15.6,8.4,17.6,22.8,21.2,21.2,34.4,51.2,32.8,36.8,19.6,30.4,29.6,12.0,14.4,14.4,20.8,16.0,25.6,48.0,89.2,94.0,91.6,93.6,91.2,89.2,86.4,77.2,70.8,69.2,72.0,59.6,50.4,61.6,56.4,43.2,46.4,57.6,60.4,43.2,32.4,24.8,32.8,28.8,17.6,14.0,6.0,0.4,0.4,0.4,0.4,0.4,1.2,0.4,3.2,4.4,3.2,0.4,0.8,1.2,3.6,2.8,1.2,1.2,0.4,2.0,0.4,0.4,1.2,0.4,2.0,2.0,2.0,3.2,1.6,2.4,4.4,4.4,4.4],"qs_share":[56.0,64.4,94.0,72.8,68.8,66.0,90.0,65.6,71.6,70.8,86.8,79.6,2.8,24.4,26.4,62.4,15.6,22.4,51.6,85.2,84.0,93.2,77.6,63.6,96.4,46.4,56.8,70.8,22.0,80.4,72.4,7.6,3.2,7.6,13.6,37.2,14.4,6.4,4.0,18.8,17.2,0.4,22.8,7.2,20.8,15.2,9.6,23.6,0.4,18.4,2.8,68.8,13.2,33.6,15.6,1.2,5.2,15.2,76.8,52.4,78.4,35.2,79.2,58.4,0.8,21.2,1.6,0.4,46.4,36.8,1.2,18.8,44.8,18.0,34.4,23.6,92.0,37.2,76.4,46.0,16.0,5.6,60.8,6.0,18.4,63.6,44.0,62.8,95.6,60.8,51.2,67.6,35.6,59.2,8.0,10.0,1.6,28.8,56.8,32.8,94.8,92.0,98.4,99.6,93.6,70.0,80.8,64.0,69.6,77.2,18.8,46.0,54.0,68.0,35.2,19.6,5.6,49.2,25.6,16.4]}}},"trends":{"dates_micro":["2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14","2025-11-17","2025-11-18","2025-11-19","2025-11-20","2025-11-21","2025-11-24","2025-11-25","2025-11-26","2025-11-27","2025-11-28","2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-28","2026-09-29","2026-09-30","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"nav_micro":[100.0,100.75,100.88,102.58,103.66,103.01,101.28,98.62,97.11,92.02,92.64,94.25,95.41,95.47,98.05,96.54,97.16,95.66,93.86,95.06,95.03,94.78,93.28,90.5,88.65,89.02,87.15,87.48,88.53,91.18,91.49,91.08,92.1,93.67,93.48,93.13,92.57,92.66,93.68,94.41,93.22,94.27,94.62,96.03,95.58,95.78,95.35,95.15,96.64,96.41,97.69,99.31,100.06,98.95,98.73,96.36,95.26,96.74,95.95,97.71,98.64,98.53,99.26,101.04,101.32,101.53,100.81,100.84,102.43,103.62,103.84,104.42,100.54,96.04,95.83,96.78,100.22,99.52,102.11,102.12,100.01,99.99,99.63,97.31,98.91,96.06,91.55,85.14,89.82,92.08,90.71,92.12,93.46,91.62,92.09,89.64,85.7,90.36,93.71,91.73,92.12,91.85,92.12,91.42,93.6,93.98,95.18,96.01,95.83,94.41,95.46,97.04,98.64,101.19,102.63,103.33,106.28,106.72,105.53,103.94,103.61,103.41,103.69,104.28,105.29,105.31,101.63,103.45,99.55,96.72,94.23,94.59,91.75,93.72,91.5,90.06,89.09,89.75,87.91,87.55,86.57,85.8,86.9,86.92,88.21,86.67,87.41,88.81,89.79,87.53,86.08,84.31,81.74,82.14,84.52,83.48,85.98,83.13,81.02,80.05,79.84,81.22,77.4,78.79,79.89,79.96,76.07,72.33,72.27,71.71,74.14,72.87,75.55,75.42,76.39,75.37,78.38,82.05,83.54,84.7,86.68,86.96,88.66,89.67,89.45,87.25,88.17,90.56,89.35,85.37,88.81,88.57,89.08,94.16,95.15,94.19,94.87,95.64,95.85,95.53,93.99,93.9,96.8,96.1,94.21,92.93,90.44,92.07,89.29,91.65,93.11,93.48,95.7,96.7,97.43,96.16,93.13,94.26,93.07,92.41,91.7,89.81,90.36,87.09,83.98,84.49,83.24,84.02,82.88,80.15,81.27,81.72,78.72,80.13,79.34,76.47,78.3,76.79,78.57,81.26,79.11,78.25,80.22,82.56,81.57,80.22,78.28,76.44,75.25,72.77,68.0,69.99,69.9,67.63,66.58,72.41,74.68,74.47,75.84,77.37,73.0,71.13,73.86,72.22,73.68,74.79,74.92,74.65],"dates_div":["2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14","2025-11-17","2025-11-18","2025-11-19","2025-11-20","2025-11-21","2025-11-24","2025-11-25","2025-11-26","2025-11-27","2025-11-28","2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-28","2026-09-29","2026-09-30","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"nav_div":[100.0,100.14,100.94,100.87,100.32,99.01,98.81,99.47,99.47,97.86,97.45,98.3,98.3,98.49,98.08,99.5,99.12,99.71,99.08,99.19,98.99,98.12,97.92,97.84,98.03,97.82,97.57,98.03,98.66,99.43,98.73,98.32,98.57,98.82,99.2,98.76,99.26,99.44,100.22,101.38,101.11,99.68,100.3,100.06,100.51,99.53,99.28,97.69,98.46,99.29,97.83,98.27,97.82,98.06,97.03,98.8,100.02,98.21,96.24,96.57,98.33,98.5,98.17,98.09,98.0,98.33,97.31,95.86,96.76,97.19,97.05,97.43,99.54,102.41,100.82,100.61,99.79,99.53,98.65,100.45,102.62,102.46,102.52,102.13,101.01,100.67,100.27,97.47,98.4,97.98,98.69,98.85,100.99,100.42,100.64,101.36,99.43,99.98,100.99,100.55,100.01,99.62,100.47,99.72,100.5,99.8,99.29,99.84,98.97,98.72,99.05,98.37,98.49,99.7,98.18,98.47,97.93,97.62,97.58,97.49,97.99,98.24,96.65,95.82,96.42,96.65,95.59,95.34,94.74,96.35,95.1,93.97,94.93,96.04,96.82,96.29,94.18,93.9,92.98,92.6,93.26,92.21,92.58,91.35,89.12,88.1,85.92,87.61,86.7,85.63,84.58,83.26,84.13,82.1,83.12,84.09,85.32,86.9,86.2,86.78,85.2,85.82,87.55,89.16,90.73,90.47,89.81,92.39,91.15,92.0,93.32,91.92,91.7,92.53,94.19,95.71,94.71,95.07,93.14,92.8,92.77,92.64,93.58,93.28,92.27,90.75,90.75,91.18,91.58,92.22,91.84,92.01,93.3,92.84,92.92,93.34,93.37,93.55,94.38,93.82,94.4,94.16,93.16,93.41,94.25,93.8,93.05,92.98,92.25,92.2,91.89,91.77,92.16,92.17,91.74,91.55,91.44,91.48,92.38,93.29,93.65,94.81,94.84,96.23,95.21,95.55,95.84,95.65,93.95,94.0,93.8,95.56,96.52,95.94,97.27,99.88,100.15,101.79,100.95,100.74,101.74,101.48,99.83,98.77,98.59,99.92,101.76,102.54,102.52,102.47,103.52,102.4,102.13,101.93,102.67,101.1,99.26,100.82,100.82,100.43,101.13,103.06,102.96,102.48,102.16,102.53,102.87,103.0],"dates_core":["2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-28","2026-09-29","2026-09-30","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"nav_core":[100.0,100.08,100.52,99.43,98.33,98.7,97.52,97.49,98.53,99.19,99.2,98.81,99.25,98.8,97.77,97.44,98.46,98.88,98.96,98.23,98.62,98.74,98.43,98.62,98.12,97.81,97.56,96.35,97.76,97.59,98.89,100.32,100.36,101.95,101.95,101.95,96.85,99.37,101.49,99.88,99.09,100.83,100.59,101.01,100.83,100.15,101.93,101.97,101.75,101.85,104.1,103.38,102.1,102.24,104.42,108.63,104.71,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,107.86,109.13,110.61,106.09,106.83,105.29,105.62,106.74,106.16,107.65,108.75,109.06,108.96,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,110.3,109.79,109.79,108.38,106.15,103.96,106.08,104.7,104.38,105.17,107.5,108.02,108.0,107.69,108.51,106.47,107.61,109.91,107.92,109.09,111.32,109.77,105.6,105.56,105.2,105.0,104.8,107.89,105.28,103.28,103.28,103.89,104.76,102.42,103.84,104.54,102.97,103.37,102.97,100.59,100.52,101.32,99.27,100.29,98.84,101.73,103.84,102.51,103.59,103.21,103.05,104.32,103.65,103.7,106.21,105.86,101.75,102.9,104.42,103.42,103.01,103.51,104.37,103.73,101.96,101.02,102.09,101.4,101.64,101.85,103.95,104.19,104.57,104.27,104.84,105.1,106.1,104.67,103.79,103.97,103.82,101.88,104.03,104.09,104.89,104.72,109.59,109.33,109.38,108.81,109.36,107.58,108.39,108.39,108.14,107.07,104.8,104.9,106.61,107.05,107.28,106.28,106.87,106.95,106.26,104.82,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,101.76,102.34,101.44,99.69,98.1,97.61,98.18,99.24,98.46,96.6,96.74]}}</script>
 <script>
 (function(){
 "use strict";
@@ -5141,7 +1043,7 @@ function curData(){
 }
 /* 独立站点: 启动时后台拉取最新 dashboard_data.json, 成功后整体重渲染 */
 function loadRemoteData(){
-  fetch('dashboard_data.json?_='+Date.now(),{cache:'no-store'}).then(function(r){
+  fetch('dashboard_data.json').then(function(r){
     if(!r.ok) throw new Error('http '+r.status);
     return r.json();
   }).then(function(j){
@@ -5220,7 +1122,7 @@ function refreshQuotes(manual){
     }); }
     upd(d.b1.holdings); upd(d.dividend&&d.dividend.holdings);
     upd(d.etf&&d.etf.targets); upd(d.etf&&d.etf.pool);
-    render(d);
+    renderLive(d);
     var n=new Date(), hh=('0'+n.getHours()).slice(-2), mm=('0'+n.getMinutes()).slice(-2);
     setQuoteStatus('已刷新 '+hh+':'+mm);
   }).catch(function(){
@@ -5234,16 +1136,33 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 if($('btn-quote')) $('btn-quote').addEventListener('click', function(){ refreshQuotes(true); });
 
 /* ---------------- 渲染 ---------------- */
-function render(d){
+/* 常驻区块(头部/KPI/资产地图/多周期动量): 任何页签都可见 */
+function renderChrome(d){
   if(!d || !d.b1) return;
   var meta=d.meta||{};
   $('hd-meta').textContent='行情 '+ (meta.quote_date||'—') +' · 选股基准 '+(meta.selection_date||'—') + (meta.generated_at?(' · 更新于 '+meta.generated_at.slice(5,16)):'');
   renderKpi(d);
   renderMap(d);
-  renderDetail(d);
-  renderChart(d);
   renderMomentum(d);
-  renderMicrocap(d);
+}
+/* 仅渲染当前页签, 隐藏页签不画图也不建 DOM */
+function renderTab(d){
+  if(!d || !d.b1) return;
+  if(state.tab==='detail'){ loadEtfHist(); renderDetail(d); }
+  else if(state.tab==='trend'){ loadNavLong(); renderChart(d); }
+  else if(state.tab==='microcap') renderMicrocap(d);
+}
+function render(d){
+  renderChrome(d);
+  renderTab(d);
+  closeSecurityInfo();
+}
+/* 行情刷新只影响持仓涨跌: KPI/资产地图/当前页签的明细, 不重绘走势图与微盘图 */
+function renderLive(d){
+  if(!d || !d.b1) return;
+  renderKpi(d);
+  renderMap(d);
+  if(state.tab==='detail') renderDetail(d);
   closeSecurityInfo();
 }
 
@@ -5573,6 +1492,27 @@ function bindLegend(box, series, redraw){
   });
 }
 /* 通用折线图: series=[{name,dates[],values[],cls,dot}], opt={height, yFmt, zeroLine, ticks} */
+var _tsCache=Object.create(null);
+function tsOf(ds){
+  var v=_tsCache[ds];
+  if(v===undefined){ v=new Date(ds).getTime(); _tsCache[ds]=v; }
+  return v;
+}
+/* 按像素宽度抽稀: 每个桶保留最小/最大值点(保留尖峰), 顺序按原索引, 长序列不再逐点建 DOM */
+function sampleSeg(seg, limit){
+  if(seg.length<=limit) return seg;
+  var out=[], buckets=Math.ceil(limit/2), size=seg.length/buckets;
+  for(var b=0;b<buckets;b++){
+    var a=Math.floor(b*size), e=Math.min(seg.length, Math.floor((b+1)*size));
+    if(a>=e) continue;
+    var mn=a, mx=a;
+    for(var k=a+1;k<e;k++){ if(seg[k].v<seg[mn].v) mn=k; if(seg[k].v>seg[mx].v) mx=k; }
+    if(mn===mx) out.push(seg[mn]);
+    else if(mn<mx){ out.push(seg[mn]); out.push(seg[mx]); }
+    else { out.push(seg[mx]); out.push(seg[mn]); }
+  }
+  return out;
+}
 function drawSeries(series, opt){
   opt=opt||{};
   var box=$(opt.boxId); if(!box) return;
@@ -5584,6 +1524,15 @@ function drawSeries(series, opt){
   var all=[];
   on.forEach(function(s){ s.values.forEach(function(v){ if(v!=null&&isFinite(v)) all.push(v); }); });
   if(!all.length){ box.innerHTML='<div class="tr-s" style="padding:8px 0">无可用数据</div>'; return; }
+  /* 同参数同数据不重复重建 SVG(远程数据到达/主题切换/resize 之外的重复调用直接跳过) */
+  var sig=[opt.boxId,W,H,opt.height||'',opt.logY?1:0,opt.symlog?1:0,opt.zeroLine?1:0,opt.clip==null?1:opt.clip,opt.markClip?1:0,
+    on.map(function(s){
+      var sum=0;
+      for(var i=0;i<s.values.length;i++){ var v=s.values[i]; if(v!=null&&isFinite(v)) sum+=v; }
+      return s.name+':'+s.values.length+':'+sum+':'+s.values[s.values.length-1]+':'+(s.dates[s.dates.length-1]||'');
+    }).join('|')].join(';');
+  if(box._drawSig===sig) return;
+  box._drawSig=sig;
   /* 纵轴变换: 三腿净值从 1.00 涨到 20~30 倍, 线性轴会把前 5 年全压在底部 -> log10;
      动量得分有正有负且跨 6 个数量级(5 日窗口能到百万级) -> symlog(sign×log1p(|v|)), 既保留 0 轴与负值又压缩极值 */
   var logY=!!opt.logY && all.every(function(v){ return v>0; });
@@ -5608,9 +1557,10 @@ function drawSeries(series, opt){
   on.forEach(function(s){ s.dates.forEach(function(dt){ if(dt) dateKeys[dt]=1; }); });
   dateKeys=Object.keys(dateKeys).sort();
   var x0=dateKeys[0], x1=dateKeys[dateKeys.length-1];
-  function t(ds){ return new Date(ds).getTime(); }
-  var span=Math.max(t(x1)-t(x0),1);
-  function X(ds){ return PL+(t(ds)-t(x0))/span*(W-PL-PR); }
+  var t0=tsOf(x0);
+  var span=Math.max(tsOf(x1)-t0,1);
+  function X(ds){ return PL+(tsOf(ds)-t0)/span*(W-PL-PR); }
+  function Xt(ts){ return PL+(ts-t0)/span*(W-PL-PR); }
   function Y(v){ var t=TV(v); return PT+(ymax-t)/(ymax-ymin)*(H-PT-PB); }
   var grid='';
   var N=4;
@@ -5628,23 +1578,27 @@ function drawSeries(series, opt){
     xlab+='<text class="axis" x="'+X(tk[0]).toFixed(1)+'" y="'+(H-4)+'" text-anchor="'+tk[1]+'">'+tk[0].slice(0,7)+'</text>';
   });
   var paths='', dots='', clipMarks=[];
+  var limit=Math.max(300, Math.min(1000, Math.round(W*1.5)));
   on.forEach(function(s){
     var seg=[], segs=[];
     for(var i=0;i<s.values.length;i++){
       var v=s.values[i];
       if(v==null||!isFinite(v)){ if(seg.length){ segs.push(seg); seg=[]; } continue; }
       var vv=Math.min(IV(ymax),Math.max(IV(ymin),v));
-      if(opt.markClip && vv!==v) clipMarks.push('<circle class="clipmark" cx="'+X(s.dates[i]||x0).toFixed(1)+'" cy="'+Y(vv).toFixed(1)+'" r="1.6"/>');
-      seg.push(X(s.dates[i]||x0).toFixed(1)+','+Y(vv).toFixed(1));
+      seg.push({ts:tsOf(s.dates[i]||x0), v:v, vv:vv});
     }
     if(seg.length) segs.push(seg);
     segs.forEach(function(sg){
-      if(sg.length>1) paths+='<polyline class="ln '+s.cls+'" points="'+sg.join(' ')+'"/>';
+      var pts=sampleSeg(sg, limit);
+      if(pts.length>1) paths+='<polyline class="ln '+s.cls+'" points="'+pts.map(function(p){
+        if(opt.markClip && p.vv!==p.v) clipMarks.push('<circle class="clipmark" cx="'+Xt(p.ts).toFixed(1)+'" cy="'+Y(p.vv).toFixed(1)+'" r="1.6"/>');
+        return Xt(p.ts).toFixed(1)+','+Y(p.vv).toFixed(1);
+      }).join(' ')+'"/>';
     });
     for(var j=s.values.length-1;j>=0;j--){
       if(s.values[j]!=null&&isFinite(s.values[j])){
         var dv=Math.min(IV(ymax),Math.max(IV(ymin),s.values[j]));
-        dots+='<circle class="'+s.dot+'" cx="'+X(s.dates[j]||x1).toFixed(1)+'" cy="'+Y(dv).toFixed(1)+'" r="2.5"/>';
+        dots+='<circle class="'+s.dot+'" cx="'+Xt(tsOf(s.dates[j]||x1)).toFixed(1)+'" cy="'+Y(dv).toFixed(1)+'" r="2.5"/>';
         break;
       }
     }
@@ -5653,33 +1607,42 @@ function drawSeries(series, opt){
 }
 
 /* navLong: data/nav_history.json 的 {dates, nav_micro, nav_div, nav_core, cms, meta} */
-var navLong=null, navLongTried=false;
+var navLong=null, navLongTried=false, navLongDone=false;
 /* etfHist: data/etf_history.json 的 {dates, series:{code:[close...]}}, 供核心资产盘中预估 */
 var etfHist=null, etfHistTried=false;
 function loadEtfHist(){
   if(etfHistTried) return; etfHistTried=true;
-  fetch('etf_history.json?_='+Date.now(),{cache:'no-store'}).then(function(r){
+  fetch('etf_history.json').then(function(r){
     if(!r.ok) throw new Error('http '+r.status);
     return r.json();
   }).then(function(j){
     if(j && j.dates && j.series){
       etfHist=j;
-      renderDetail(ensureView());   /* 预估列依赖 ETF 序列, 到位后重渲染详情页 */
+      if(state.tab==='detail') renderDetail(ensureView());   /* 预估列依赖 ETF 序列, 到位后重渲染详情页 */
     }
   }).catch(function(){ /* 缺失时详情页不显示预估列 */ });
 }
 function loadNavLong(){
   if(navLongTried) return; navLongTried=true;
-  fetch('nav_history.json?_='+Date.now(),{cache:'no-store'}).then(function(r){
+  var pNav=fetch('nav_history.json').then(function(r){
     if(!r.ok) throw new Error('http '+r.status);
     return r.json();
-  }).then(function(j){
+  });
+  var pCms=fetch('nav_cms.json').then(function(r){
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).catch(function(){ return {}; });
+  Promise.all([pNav, pCms]).then(function(res){
+    var j=res[0], cms=res[1]&&res[1].cms;
     if(j && j.dates && j.nav_micro){
       navLong=j;
-      renderMomentum(ensureView());   /* 长净值序列到位后补渲染动量区 */
-      if(state.tab==='trend') renderChart(ensureView());
+      if(cms) navLong.cms=cms;
     }
-  }).catch(function(){ /* 长历史文件缺失时静默降级, 只显示近一年回放 */ });
+  }).catch(function(){ /* 长历史文件缺失时静默降级, 只显示近一年回放 */ })
+  .then(function(){
+    navLongDone=true;
+    if(state.tab==='trend') renderChart(ensureView());
+  });
 }
 
 function navSeriesLong(){
@@ -5749,7 +1712,7 @@ function renderChart(d){
   }else{
     if(navBox) navBox.style.display='none';
     if(navLeg) navLeg.style.display='none';
-    if(navHint) navHint.textContent=navLongTried?'长历史文件缺失，仅显示近一年回放':'加载中…';
+    if(navHint) navHint.textContent=navLongDone?'长历史文件缺失，仅显示近一年回放':'加载中…';
   }
 
   /* --- 长历史动量得分 --- */
@@ -5765,7 +1728,7 @@ function renderChart(d){
   }else{
     if(cmsBox) cmsBox.style.display='none';
     var cleg=$('chart-cms-legend'); if(cleg) cleg.innerHTML='';
-    if(cmsHint) cmsHint.textContent=navLongTried?'长历史文件缺失':'加载中…';
+    if(cmsHint) cmsHint.textContent=navLongDone?'长历史文件缺失':'加载中…';
   }
 
   /* --- 近一年回放(原有) --- */
@@ -6149,7 +2112,8 @@ function bind(){
     $('view-detail').style.display=state.tab==='detail'?'':'none';
     $('view-trend').style.display=state.tab==='trend'?'':'none';
     $('view-microcap').style.display=state.tab==='microcap'?'':'none';
-    if(state.tab==='trend'){ renderChart(ensureView()); }
+    if(state.tab==='detail'){ loadEtfHist(); renderDetail(ensureView()); }
+    if(state.tab==='trend'){ loadNavLong(); renderChart(ensureView()); }
     if(state.tab==='microcap'){ renderMicrocap(ensureView()); }
   });
   tabs.addEventListener('keydown',function(e){
@@ -6193,14 +2157,16 @@ try{
   bind();
   render(ensureView());
   loadRemoteData();
-  loadNavLong();
-  loadEtfHist();
   if(host && typeof host.onDataChange==='function'){
     host.onDataChange(function(){ render(ensureView()); });
   }
   if(host && typeof host.onThemeChange==='function'){ host.onThemeChange(function(){ render(ensureView()); }); }
   window.addEventListener('resize',function(){ var d=ensureView(); if(state.tab==='trend')renderChart(d); if(state.tab==='microcap')renderMicrocap(d); });
 }catch(e){ /* 渲染异常时保持静态内容 */ }
+/* 站点壳离线/秒开: 生产环境(GitHub Pages)与本地测试均支持 Service Worker */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 })();
 </script>
 </body>
